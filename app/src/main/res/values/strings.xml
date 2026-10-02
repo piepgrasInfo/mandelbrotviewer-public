@@ -1,0 +1,312 @@
+<resources>
+    <string name="app_name">Mandelbrot Viewer</string>
+
+    <!-- Viewer -->
+    <string name="action_palette">Colours</string>
+    <string name="action_bookmarks">Places</string>
+    <string name="action_export">Export image</string>
+    <string name="action_math">Theory</string>
+    <string name="action_about">About</string>
+    <string name="action_hide_controls">Hide controls</string>
+    <string name="action_show_controls">Show controls</string>
+    <string name="action_save_place">Save this view</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="export_banner_show">Show</string>
+    <string name="banner_hide">Hide</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="action_back">Back</string>
+
+    <string name="viewer_render_time">%1$d ms</string>
+    <string name="viewer_deep_mode">deep zoom</string>
+    <string name="viewer_position">Re %1$s\nIm %2$s</string>
+    <string name="viewer_computing_orbit">Computing reference orbit…</string>
+    <string name="viewer_max_zoom">Maximum zoom reached — a pixel offset can get no smaller in double precision.</string>
+    <string name="status_more_info">Tap for more info</string>
+    <string name="hide_info_box">Hide info box</string>
+
+    <!-- Colours -->
+    <string name="palette_title">Colours</string>
+    <string name="palette_ember">Ember</string>
+    <string name="palette_classic">Classic</string>
+    <string name="palette_ice">Ice</string>
+    <string name="palette_rainbow">Rainbow</string>
+    <string name="palette_mono">Monochrome</string>
+    <string name="palette_twilight">Twilight</string>
+    <string name="colour_density">Colour density</string>
+    <string name="colour_shift">Colour shift</string>
+    <string name="detail_level">Detail</string>
+    <string name="detail_value">%1$s×</string>
+    <string name="detail_at_zoom">%1$s at this zoom</string>
+    <string name="detail_hint">More detail resolves finer filaments, and takes longer.</string>
+
+    <!-- Places -->
+    <string name="places_title">Places</string>
+    <string name="places_built_in">Landmarks</string>
+    <string name="places_saved">Saved by you</string>
+    <string name="places_empty">Nothing saved yet. Find something worth keeping and use “Save this view”.</string>
+    <string name="place_name_hint">Name</string>
+    <string name="place_saved">Saved “%1$s”</string>
+    <string name="place_deleted">Deleted “%1$s”</string>
+    <string name="bookmark_home">Whole set</string>
+    <string name="bookmark_seahorse">Seahorse Valley</string>
+    <string name="bookmark_elephant">Elephant Valley</string>
+    <string name="bookmark_triple_spiral">Triple Spiral Valley</string>
+    <string name="bookmark_deep">Deep dive (10^100)</string>
+
+    <!-- Julia sets -->
+    <string name="action_julia">Julia sets</string>
+    <string name="action_more">More</string>
+    <string name="julia_title">Julia sets</string>
+    <string name="julia_explain">The same formula, z² + c, with c held fixed and the pixel as the starting point. Every point of the Mandelbrot set is the c of a different Julia set — points inside it give connected shapes, points outside give dust.</string>
+    <string name="julia_from_centre">The centre of this view</string>
+    <string name="julia_parameter">c = %1$s</string>
+    <string name="julia_open">Open</string>
+    <string name="julia_presets">Classic parameters</string>
+    <string name="julia_current">Showing the Julia set of c = %1$s</string>
+    <string name="julia_back">Back to the Mandelbrot set</string>
+    <string name="julia_dendrite">Dendrite</string>
+    <string name="julia_douady_rabbit">Douady rabbit</string>
+    <string name="julia_siegel_disc">Siegel disc</string>
+    <string name="julia_spiral">Spiral</string>
+    <string name="julia_dragon">Dragon</string>
+    <string name="julia_galaxy">Galaxy</string>
+    <string name="julia_basilica">Basilica</string>
+    <string name="julia_circle">Unit circle</string>
+    <string name="julia_san_marco">San Marco</string>
+
+    <!-- Animation -->
+    <string name="action_animation">Create animation</string>
+    <string name="action_play">Play</string>
+    <string name="animation_title">Zoom animation</string>
+    <string name="animation_start">Start</string>
+    <string name="animation_end">End</string>
+    <string name="animation_use_current">Current view</string>
+    <string name="animation_use_whole">Whole set</string>
+    <string name="animation_pick_place">A saved place</string>
+    <string name="animation_reverse">Swap the two ends</string>
+    <string name="animation_duration">Length</string>
+    <string name="animation_duration_value">%1$d s</string>
+    <string name="animation_frame_rate">Frames per second</string>
+    <string name="animation_frame_rate_value">%1$d fps</string>
+    <string name="animation_size">Video size</string>
+    <string name="animation_codec">Codec</string>
+    <string name="animation_codec_unavailable">This device has no %1$s encoder for %2$d × %3$d. Choose another codec or size.</string>
+    <string name="encoders_title">Encoders on this device</string>
+    <string name="encoders_none">This device reports no video encoder.</string>
+    <string name="encoder_hardware">hardware</string>
+    <string name="encoder_software">software</string>
+    <string name="encoder_limits">%1$s to %2$s, step %3$s, %4$s–%5$s Mbit/s</string>
+    <string name="encoder_size_ok">supported</string>
+    <string name="encoder_size_rotated">supported turned on its side %1$s</string>
+    <string name="encoder_size_no">not supported</string>
+    <string name="animation_easing">Ease in and out</string>
+    <string name="animation_easing_hint">Starts and finishes at rest instead of zooming at a constant rate throughout.</string>
+    <string name="animation_zoom_factor">Zoom %1$s×</string>
+    <string name="animation_cost_hint">Every frame is computed from scratch. A deep zoom at a high frame rate can take a long while. You can use other apps meanwhile; a notification shows how far it has got.</string>
+    <string name="animation_same_ends">Choose two different views — the start and the end frame the same thing.</string>
+    <string name="queue_title">Export queue</string>
+    <string name="job_kind_video">Zoom animation</string>
+    <string name="job_kind_image">Picture</string>
+    <string name="queue_start_now">Render this one now</string>
+    <string name="queue_cannot">Cannot do that right now.</string>
+    <string name="queue_pause">Pause</string>
+    <string name="queue_resume">Resume</string>
+    <string name="queue_state_queued">Waiting</string>
+    <string name="queue_state_paused">Paused</string>
+    <string name="queue_state_done">Done</string>
+    <string name="queue_state_failed">Failed</string>
+    <string name="queue_state_cancelled">Cancelled</string>
+    <string name="queue_state_interrupted">Interrupted — the app was closed while it was rendering</string>
+    <string name="queue_empty">Nothing queued. Export a picture or create a zoom animation and it will appear here.</string>
+    <string name="queue_hold">Hold the queue</string>
+    <string name="queue_hold_hint">Finishes what is rendering and starts nothing new.</string>
+    <string name="queue_drag_hint">Hold and drag a job to reorder it. The job being rendered sits at the top of the list.</string>
+    <string name="queue_retry">Render again</string>
+    <string name="queue_remove">Remove</string>
+    <string name="queue_clear_finished">Clear finished</string>
+    <string name="queue_added">Added to the queue</string>
+    <string name="queue_show">Show</string>
+    <string name="queue_estimated">Estimated %1$s</string>
+    <string name="queue_elapsed">%1$s elapsed</string>
+    <string name="queue_paused_notice">Paused jobs keep the app running so the part-written file is not lost.</string>
+    <string name="animation_accuracy_close">Took %1$s, about as estimated</string>
+    <string name="animation_accuracy_over">Took %1$s, %2$d%% longer than estimated</string>
+    <string name="animation_accuracy_under">Took %1$s, %2$d%% quicker than estimated</string>
+    <string name="animation_preparing_percent">Reference orbit %1$d%%</string>
+    <string name="animation_estimate">about %1$s</string>
+    <string name="time_bare_under_minute">a minute</string>
+    <string name="time_bare_minutes">%1$d min</string>
+    <string name="time_bare_hours">%1$d h %2$d min</string>
+    <string name="animation_depth_warning">This zoom goes deep enough to need high-precision arithmetic. Each further factor of ten costs more than the last, and the shared reference orbit it needs grows faster still — expect minutes of preparation before the first frame.</string>
+    <string name="animation_estimate_label">Estimated %1$s on this device</string>
+    <string name="animation_rendering">Frame %1$d of %2$d</string>
+    <string name="animation_done">The video is ready, and kept under Exports.</string>
+    <string name="animation_failed">Could not create the video.</string>
+    <string name="animation_saved">Video saved.</string>
+    <string name="animation_no_app">No app on this device can play or receive the video.</string>
+    <string name="time_left_under_minute">less than a minute left</string>
+    <string name="time_left_minutes">about %1$d min left</string>
+    <string name="time_left_hours">about %1$d h %2$d min left</string>
+    <string name="video_channel_name">Video export</string>
+    <string name="video_channel_description">Progress of a video being created</string>
+
+    <!-- Export -->
+    <string name="export_add_to_queue">Add to queue</string>
+    <string name="export_title">Export image</string>
+    <string name="export_size_screen">Screen size</string>
+    <string name="export_size_hd">HD</string>
+    <string name="export_size_fullhd">Full HD</string>
+    <string name="export_size_uhd">4K</string>
+    <string name="export_dimensions">%1$d × %2$d</string>
+    <string name="export_size_screen_value">%1$d × %2$d (screen)</string>
+    <string name="export_failed">Could not create the image.</string>
+    <string name="export_saved">Image saved.</string>
+    <string name="export_no_app">No app can receive the image.</string>
+
+    <!-- Exports -->
+    <string name="exports_title">Exports</string>
+    <string name="exports_open">Open</string>
+    <string name="exports_save_all">Save all to a folder</string>
+    <string name="exports_delete_all">Delete all</string>
+    <string name="exports_empty">Nothing exported yet. Export a picture, or render a zoom animation, and it will be kept here.</string>
+    <string name="exports_location">Kept in %1$s</string>
+    <string name="exports_kept_hint">Nothing here is deleted automatically. Use Save to copy an export anywhere on your device.</string>
+    <string name="exports_kept_short">Kept under Exports until you delete it.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_what">Mandelbrot Viewer draws the Mandelbrot set and lets you zoom into it — far past the point where ordinary floating-point arithmetic runs out, by carrying the centre of the view at hundreds of digits of precision and computing each pixel as a small offset from a single high-precision reference orbit.</string>
+    <string name="about_offline">Everything is computed on this device. The app has no internet permission, collects nothing and sends nothing anywhere.</string>
+    <string name="about_more">The same engine draws the Julia set of any parameter you choose — including one picked from a hundred digits deep in the Mandelbrot set — and renders a zoom between any two views as an MP4 you can play, share or save.</string>
+    <string name="about_license">Mandelbrot Viewer is open-source software under the MIT License. Its complete source code is published, and you may use, study, change and share it, commercially or not.</string>
+    <string name="about_legal">Legal</string>
+    <string name="document_missing">This document has not been added to the app yet.</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_terms">Terms of service</string>
+    <string name="legal_license">Licence</string>
+    <string name="legal_permissions">Permissions</string>
+    <string name="legal_source">Source code</string>
+
+    <!-- Mathematics -->
+    <string name="math_title">Theory</string>
+    <string name="math_brief_title">In brief</string>
+    <string name="math_brief_summary">The whole idea in a few minutes: the formula, the escape rule, and where the colours come from.</string>
+    <string name="math_detail_title">In depth</string>
+    <string name="math_detail_summary">History, derivations and a worked pixel-colour example, with footnotes and references.</string>
+
+    <!-- About: the viewer preferences -->
+    <string name="settings_display">Display</string>
+    <string name="settings_status_panel">Status panel</string>
+    <string name="settings_status_panel_hint">The box in the corner of the viewer with magnification, coordinates and render details.</string>
+
+    <!-- The details sheet behind the status panel -->
+    <string name="details_title">Current view</string>
+    <string name="details_kind">Fractal</string>
+    <string name="details_kind_mandelbrot">Mandelbrot set</string>
+    <string name="details_kind_julia">Julia set, c = %1$s</string>
+    <string name="details_magnification">Magnification</string>
+    <string name="details_center">Centre</string>
+    <string name="details_span">View span (shorter edge)</string>
+    <string name="details_iterations">Iteration budget</string>
+    <string name="details_digits">Precision digits</string>
+    <string name="details_deep">Deep zoom (perturbation)</string>
+    <string name="details_yes">Yes</string>
+    <string name="details_no">No</string>
+    <string name="details_palette">Palette</string>
+    <string name="details_render">Last render</string>
+
+    <!-- The Permissions screen: one card per permission, matching legal/permissions.md word for word. -->
+    <string name="permissions_intro">Every permission this app holds, why it is there, and what happens if you refuse it — including the ones it never asks for.</string>
+    <string name="permissions_never_title">Never requested</string>
+    <string name="permission_status_granted">Granted</string>
+    <string name="permission_status_denied">Denied</string>
+    <string name="permission_status_not_requested">Not requested</string>
+    <string name="permission_grant_install_time">Granted when you installed the app</string>
+    <string name="permission_grant_notifications_on">You allow notifications</string>
+    <string name="permission_grant_notifications_off">Notifications are off</string>
+    <string name="permission_grant_runtime_granted">You allowed this</string>
+    <string name="permission_grant_runtime_denied">You denied this</string>
+    <string name="permission_grant_never_requested">Never requested, so it can never be given</string>
+    <string name="permission_tap_to_revoke">Tap to revoke</string>
+    <string name="permission_tap_to_allow">Tap to allow</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_body">Creating a video can take anything from a minute to hours, and you should not have to keep the app on screen for all of it. While an export is running, the app shows one notification: how far it has got, roughly how long is left, and a button to cancel. Nothing else is ever notified — no reminders, no news, no promotions.</string>
+    <string name="permission_notifications_granted">The ability to post notifications — no data, no hardware.</string>
+    <string name="permission_notifications_denied">The export still runs — you just do not see its progress or the cancel button outside the app.</string>
+    <string name="permission_foreground_service_title">Keeping exports running</string>
+    <string name="permission_foreground_service_granted">Normal permissions, granted automatically when the app was installed</string>
+    <string name="permission_foreground_service_body">Android ends an app that is still busy five minutes after you have switched away from it, and an export ended that way is an unplayable file. Holding a foreground service, with the notification, is the one way an app is allowed to keep going. These permissions give the app no access to any data, hardware or part of your device, and nothing runs unless you have started an export.</string>
+    <string name="permission_internal_receiver_title">Internal app permission</string>
+    <string name="permission_internal_receiver_granted">Granted at install, added by Android\'s support libraries when the app is built</string>
+    <string name="permission_internal_receiver_body">A permission the app defines for itself, at signature protection level, meaning only an app signed with the same key could ever hold it — in practice, only this app. It exists to close a door, not to open one: it gives access to no data, no hardware and no part of your device.</string>
+    <string name="permission_internet_title">Internet</string>
+    <string name="permission_internet_body">The app cannot make a network request. This is not a promise about our intentions; it is enforced by Android, which refuses network access to an app that has not declared this permission. It can ask Android to open a page when you tap a link — a cited paper or a photograph\'s licence in the mathematics articles, or the app\'s source code — but opening a page is not fetching one: the address goes to your browser, and that app does the talking.</string>
+    <string name="permission_location_title">Location</string>
+    <string name="permission_location_body">Never requested, so the app cannot see where you are. Nothing in it has a use for your location.</string>
+    <string name="permission_camera_title">Camera</string>
+    <string name="permission_camera_body">The app computes every frame itself and hands it to Android\'s own encoder. It never looks through a camera, and cannot.</string>
+    <string name="permission_microphone_title">Microphone</string>
+    <string name="permission_microphone_body">Never requested. The app records nothing.</string>
+    <string name="permission_contacts_title">Contacts</string>
+    <string name="permission_contacts_body">Never requested. The app has no use for your contacts.</string>
+    <string name="permission_files_title">Photos and files</string>
+    <string name="permission_files_body">Saving an exported picture or video uses Android\'s file picker, sharing one uses the share sheet, and playing a video hands it to a player you pick. In every case you choose the destination, and the app is handed access to that single file — never to your storage.</string>
+    <string name="permission_advertising_id_title">Advertising ID</string>
+    <string name="permission_advertising_id_body">There is no advertising SDK and no analytics SDK in the app, and the advertising identifier is never read.</string>
+
+
+    <!-- The animated figures in the mathematics articles. -->
+    <string name="math_animation_play">Play the animation</string>
+    <string name="math_animation_pause">Pause the animation</string>
+    <string name="math_animation_restart">Back to the first step</string>
+    <string name="math_orbit_case_inside">Stays bounded</string>
+    <string name="math_orbit_case_cycle">Settles into a cycle</string>
+    <string name="math_orbit_case_escape">Escapes</string>
+    <string name="math_orbit_c">c  = %1$s</string>
+    <string name="math_orbit_step">z%1$s = %2$s</string>
+    <string name="math_orbit_magnitude">|z| = %1$s</string>
+    <string name="math_orbit_bounded">Still inside the circle of radius 2: undecided so far.</string>
+    <string name="math_orbit_escaped">Past 2, so this orbit is leaving for good. The step it crossed at is what colours the pixel.</string>
+    <string name="math_escape_value">smooth escape value = %1$s</string>
+    <string name="math_escape_position">÷ colour density 32 = %1$s, and %2$s of the way round the palette</string>
+    <string name="math_escape_interior">This orbit never escaped: the pixel gets the interior colour.</string>
+    <string name="math_escape_colour">the colour this pixel is painted</string>
+    <string name="math_perturbation_step">step %1$d</string>
+    <string name="math_perturbation_reference">|Z| (the reference orbit) = %1$s</string>
+    <string name="math_perturbation_offset">|d| (this pixel\'s offset) = %1$s</string>
+    <string name="math_perturbation_note">The offset stays an ordinary number while the reference carries the precision.</string>
+    <string name="math_perturbation_rebased">|z| has fallen below |d|: zero is now the better reference, so the offset becomes the value and the reference restarts. This is exact, which is why one orbit draws the whole frame.</string>
+
+    <plurals name="exports_count">
+        <item quantity="one">%1$d export</item>
+        <item quantity="other">%1$d exports</item>
+    </plurals>
+    <plurals name="exports_saved_count">
+        <item quantity="one">%1$d file saved</item>
+        <item quantity="other">%1$d files saved</item>
+    </plurals>
+    <plurals name="exports_delete_all_confirm">
+        <item quantity="one">Delete the %1$d export kept on this device?</item>
+        <item quantity="other">Delete all %1$d exports kept on this device?</item>
+    </plurals>
+    <plurals name="queue_waiting">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+    <plurals name="animation_frames">
+        <item quantity="one">%1$d frame</item>
+        <item quantity="other">%1$d frames</item>
+    </plurals>
+    <plurals name="viewer_iterations">
+        <item quantity="one">%1$d iteration</item>
+        <item quantity="other">%1$d iterations</item>
+    </plurals>
+    <plurals name="viewer_digits">
+        <item quantity="one">%1$d digit</item>
+        <item quantity="other">%1$d digits</item>
+    </plurals>
+</resources>

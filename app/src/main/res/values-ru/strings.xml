@@ -1,0 +1,317 @@
+<resources>
+    <!-- ru translations. Every string in values/strings.xml must also exist here,
+         in the same commit - lint reports a missing one as a MissingTranslation error.
+         app_name repeats the untranslated brand name on purpose. -->
+    <string name="app_name">Mandelbrot Viewer</string>
+
+    <string name="action_palette">Цвета</string>
+    <string name="action_bookmarks">Места</string>
+    <string name="action_export">Экспорт изображения</string>
+    <string name="action_math">Теория</string>
+    <string name="action_about">О приложении</string>
+    <string name="action_hide_controls">Скрыть элементы управления</string>
+    <string name="action_show_controls">Показать элементы управления</string>
+    <string name="action_save_place">Сохранить этот вид</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_dismiss">Закрыть</string>
+    <string name="export_banner_show">Показать</string>
+    <string name="banner_hide">Скрыть</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_back">Назад</string>
+
+    <string name="viewer_render_time">%1$d мс</string>
+    <string name="viewer_deep_mode">глубокий зум</string>
+    <string name="viewer_position">Re %1$s\nIm %2$s</string>
+    <string name="viewer_computing_orbit">Вычисление опорной орбиты…</string>
+    <string name="viewer_max_zoom">Достигнут предел увеличения — меньшее смещение пикселя не представимо в двойной точности.</string>
+    <string name="status_more_info">Нажмите для подробностей</string>
+    <string name="hide_info_box">Скрыть информационную панель</string>
+
+    <string name="palette_title">Цвета</string>
+    <string name="palette_ember">Угли</string>
+    <string name="palette_classic">Классика</string>
+    <string name="palette_ice">Лёд</string>
+    <string name="palette_rainbow">Радуга</string>
+    <string name="palette_mono">Монохром</string>
+    <string name="palette_twilight">Сумерки</string>
+    <string name="colour_density">Плотность цвета</string>
+    <string name="colour_shift">Сдвиг цвета</string>
+    <string name="detail_level">Детализация</string>
+    <string name="detail_value">%1$s×</string>
+    <string name="detail_at_zoom">%1$s при этом увеличении</string>
+    <string name="detail_hint">Более высокая детализация прорисовывает тонкие нити, но занимает больше времени.</string>
+
+    <string name="places_title">Места</string>
+    <string name="places_built_in">Известные места</string>
+    <string name="places_saved">Сохранённые вами</string>
+    <string name="places_empty">Пока ничего не сохранено. Найдите интересное место и выберите «Сохранить этот вид».</string>
+    <string name="place_name_hint">Название</string>
+    <string name="place_saved">«%1$s» сохранено</string>
+    <string name="place_deleted">«%1$s» удалено</string>
+    <string name="bookmark_home">Всё множество</string>
+    <string name="bookmark_seahorse">Долина морских коньков</string>
+    <string name="bookmark_elephant">Долина слонов</string>
+    <string name="bookmark_triple_spiral">Тройная спираль</string>
+    <string name="bookmark_deep">Глубокое погружение (10^100)</string>
+
+    <string name="action_julia">Множества Жюлиа</string>
+    <string name="action_more">Ещё</string>
+    <string name="julia_title">Множества Жюлиа</string>
+    <string name="julia_explain">Та же формула, z² + c, но c фиксировано, а начальной точкой служит сам пиксель. Каждая точка множества Мандельброта — это c какого-то множества Жюлиа: точки внутри дают связные формы, точки снаружи — пыль.</string>
+    <string name="julia_from_centre">Центр этого вида</string>
+    <string name="julia_parameter">c = %1$s</string>
+    <string name="julia_open">Открыть</string>
+    <string name="julia_presets">Классические параметры</string>
+    <string name="julia_current">Показано множество Жюлиа для c = %1$s</string>
+    <string name="julia_back">Назад к множеству Мандельброта</string>
+    <string name="julia_dendrite">Дендрит</string>
+    <string name="julia_douady_rabbit">Кролик Дуади</string>
+    <string name="julia_siegel_disc">Диск Зигеля</string>
+    <string name="julia_spiral">Спираль</string>
+    <string name="julia_dragon">Дракон</string>
+    <string name="julia_galaxy">Галактика</string>
+    <string name="julia_basilica">Базилика</string>
+    <string name="julia_circle">Единичная окружность</string>
+    <string name="julia_san_marco">Сан-Марко</string>
+
+    <string name="action_animation">Создать анимацию</string>
+    <string name="action_play">Воспроизвести</string>
+    <string name="animation_title">Анимация приближения</string>
+    <string name="animation_start">Начало</string>
+    <string name="animation_end">Конец</string>
+    <string name="animation_use_current">Текущий вид</string>
+    <string name="animation_use_whole">Всё множество</string>
+    <string name="animation_pick_place">Сохранённое место</string>
+    <string name="animation_reverse">Поменять концы местами</string>
+    <string name="animation_duration">Длительность</string>
+    <string name="animation_duration_value">%1$d с</string>
+    <string name="animation_frame_rate">Кадров в секунду</string>
+    <string name="animation_frame_rate_value">%1$d к/с</string>
+    <string name="animation_size">Размер видео</string>
+    <string name="animation_codec">Кодек</string>
+    <string name="animation_codec_unavailable">На этом устройстве нет кодировщика %1$s для %2$d × %3$d. Выберите другой кодек или размер.</string>
+    <string name="encoders_title">Кодировщики на этом устройстве</string>
+    <string name="encoders_none">Устройство не сообщает ни об одном видеокодировщике.</string>
+    <string name="encoder_hardware">аппаратный</string>
+    <string name="encoder_software">программный</string>
+    <string name="encoder_limits">от %1$s до %2$s, шаг %3$s, %4$s–%5$s Мбит/с</string>
+    <string name="encoder_size_ok">поддерживается</string>
+    <string name="encoder_size_rotated">поддерживается в повёрнутом виде %1$s</string>
+    <string name="encoder_size_no">не поддерживается</string>
+    <string name="animation_easing">Плавное начало и завершение</string>
+    <string name="animation_easing_hint">Начинается и заканчивается в покое, а не приближается с постоянной скоростью.</string>
+    <string name="animation_zoom_factor">Увеличение %1$s×</string>
+    <string name="animation_cost_hint">Каждый кадр вычисляется заново. Глубокое приближение с высокой частотой кадров займёт много времени. Тем временем можно пользоваться другими приложениями; уведомление показывает ход работы.</string>
+    <string name="animation_same_ends">Выберите два разных вида — начало и конец показывают одно и то же.</string>
+    <string name="queue_title">Очередь экспорта</string>
+    <string name="job_kind_video">Анимация приближения</string>
+    <string name="job_kind_image">Изображение</string>
+    <string name="queue_start_now">Рендерить этот сейчас</string>
+    <string name="queue_cannot">Прямо сейчас это невозможно.</string>
+    <string name="queue_pause">Пауза</string>
+    <string name="queue_resume">Продолжить</string>
+    <string name="queue_state_queued">Ожидает</string>
+    <string name="queue_state_paused">Приостановлено</string>
+    <string name="queue_state_done">Готово</string>
+    <string name="queue_state_failed">Не удалось</string>
+    <string name="queue_state_cancelled">Отменено</string>
+    <string name="queue_state_interrupted">Прервано — приложение закрыли во время вычисления</string>
+    <string name="queue_empty">Очередь пуста. Экспортируйте изображение или создайте анимацию — задание появится здесь.</string>
+    <string name="queue_hold">Приостановить очередь</string>
+    <string name="queue_hold_hint">Завершает текущее задание и не начинает новых.</string>
+    <string name="queue_drag_hint">Удерживайте задание и перетаскивайте, чтобы изменить порядок. Задание, которое рендерится, стоит первым.</string>
+    <string name="queue_retry">Вычислить заново</string>
+    <string name="queue_remove">Убрать</string>
+    <string name="queue_clear_finished">Убрать завершённые</string>
+    <string name="queue_added">Добавлено в очередь</string>
+    <string name="queue_show">Показать</string>
+    <string name="queue_estimated">Оценка: %1$s</string>
+    <string name="queue_elapsed">Прошло %1$s</string>
+    <string name="queue_paused_notice">Приостановленные задания удерживают приложение запущенным, чтобы не потерять недописанный файл.</string>
+    <string name="animation_accuracy_close">Заняло %1$s — примерно как ожидалось</string>
+    <string name="animation_accuracy_over">Заняло %1$s — на %2$d%% дольше оценки</string>
+    <string name="animation_accuracy_under">Заняло %1$s — на %2$d%% быстрее оценки</string>
+    <string name="animation_preparing_percent">Опорная орбита %1$d%%</string>
+    <string name="animation_estimate">около %1$s</string>
+    <string name="time_bare_under_minute">минуты</string>
+    <string name="time_bare_minutes">%1$d мин</string>
+    <string name="time_bare_hours">%1$d ч %2$d мин</string>
+    <string name="animation_depth_warning">Это приближение достаточно глубокое, чтобы потребовать арифметики высокой точности. Каждый следующий множитель в десять раз обходится дороже предыдущего, а общая опорная орбита растёт ещё быстрее — до первого кадра пройдут минуты подготовки.</string>
+    <string name="animation_estimate_label">Оценка: %1$s на этом устройстве</string>
+    <string name="animation_rendering">Кадр %1$d из %2$d</string>
+    <string name="animation_done">Видео готово и хранится в разделе «Экспорт».</string>
+    <string name="animation_failed">Не удалось создать видео.</string>
+    <string name="animation_saved">Видео сохранено.</string>
+    <string name="animation_no_app">Ни одно приложение на устройстве не может воспроизвести или принять видео.</string>
+    <string name="time_left_under_minute">осталось меньше минуты</string>
+    <string name="time_left_minutes">осталось около %1$d мин</string>
+    <string name="time_left_hours">осталось около %1$d ч %2$d мин</string>
+    <string name="video_channel_name">Экспорт видео</string>
+    <string name="video_channel_description">Ход создания видео</string>
+
+    <string name="export_add_to_queue">В очередь</string>
+    <string name="export_title">Экспорт изображения</string>
+    <string name="export_size_screen">Размер экрана</string>
+    <string name="export_size_hd">HD</string>
+    <string name="export_size_fullhd">Full HD</string>
+    <string name="export_size_uhd">4K</string>
+    <string name="export_dimensions">%1$d × %2$d</string>
+    <string name="export_size_screen_value">%1$d × %2$d (экран)</string>
+    <string name="export_failed">Не удалось создать изображение.</string>
+    <string name="export_saved">Изображение сохранено.</string>
+    <string name="export_no_app">Нет приложения, способного принять изображение.</string>
+
+    <string name="exports_title">Экспорт</string>
+    <string name="exports_open">Открыть</string>
+    <string name="exports_save_all">Сохранить всё в папку</string>
+    <string name="exports_delete_all">Удалить всё</string>
+    <string name="exports_empty">Пока ничего не экспортировано. Сохраните изображение или создайте анимацию приближения — всё окажется здесь.</string>
+    <string name="exports_location">Хранится в %1$s</string>
+    <string name="exports_kept_hint">Здесь ничего не удаляется автоматически. Кнопка «Сохранить» копирует файл в любое место на устройстве.</string>
+    <string name="exports_kept_short">Хранится в разделе «Экспорт», пока вы его не удалите.</string>
+
+    <string name="about_title">О приложении</string>
+    <string name="about_version">Версия %1$s (%2$d)</string>
+    <string name="about_what">Mandelbrot Viewer строит множество Мандельброта и позволяет в него углубляться — далеко за пределы обычной арифметики с плавающей точкой. Центр вида хранится с сотнями знаков после запятой, а каждый пиксель вычисляется как небольшое смещение от одной опорной орбиты высокой точности.</string>
+    <string name="about_offline">Все вычисления выполняются на этом устройстве. У приложения нет разрешения на доступ в интернет, оно ничего не собирает и никуда не отправляет.</string>
+    <string name="about_more">Тот же движок рисует множество Жюлиа для любого выбранного параметра — в том числе взятого на глубине в сотню знаков внутри множества Мандельброта — и превращает приближение между двумя видами в файл MP4, который можно воспроизвести, отправить или сохранить.</string>
+    <string name="about_license">Mandelbrot Viewer — программа с открытым исходным кодом под лицензией MIT. Полный исходный код опубликован; вы можете использовать, изучать, изменять и распространять её, в том числе в коммерческих целях.</string>
+    <string name="about_legal">Правовая информация</string>
+    <string name="document_missing">Этот документ пока не добавлен в приложение.</string>
+    <string name="legal_privacy">Политика конфиденциальности</string>
+    <string name="legal_terms">Условия использования</string>
+    <string name="legal_license">Лицензия</string>
+    <string name="legal_permissions">Разрешения</string>
+    <string name="legal_source">Исходный код</string>
+
+    <string name="math_title">Теория</string>
+    <string name="math_brief_title">Кратко</string>
+    <string name="math_brief_summary">Вся идея за несколько минут: формула, правило выхода и то, откуда берутся цвета.</string>
+    <string name="math_detail_title">Подробно</string>
+    <string name="math_detail_summary">История, выводы и разобранный пример вычисления цвета пикселя — со сносками и источниками.</string>
+
+    <string name="details_title">Текущий вид</string>
+    <string name="details_kind">Фрактал</string>
+    <string name="details_kind_mandelbrot">Множество Мандельброта</string>
+    <string name="details_kind_julia">Множество Жюлиа, c = %1$s</string>
+    <string name="details_magnification">Увеличение</string>
+    <string name="details_center">Центр</string>
+    <string name="details_span">Протяжённость вида (короткая сторона)</string>
+    <string name="details_iterations">Бюджет итераций</string>
+    <string name="details_digits">Знаков точности</string>
+    <string name="details_deep">Глубокий зум (метод возмущения)</string>
+    <string name="details_yes">Да</string>
+    <string name="details_no">Нет</string>
+    <string name="details_palette">Палитра</string>
+    <string name="details_render">Последняя отрисовка</string>
+
+    <string name="settings_display">Отображение</string>
+    <string name="settings_status_panel">Информационная панель</string>
+    <string name="settings_status_panel_hint">Панель в углу просмотрщика: увеличение, координаты и сведения об отрисовке.</string>
+
+    <string name="permissions_intro">Все разрешения, которые есть у этого приложения, зачем они нужны и что произойдёт, если вы их отклоните — включая те, о которых оно никогда не просит.</string>
+    <string name="permissions_never_title">Никогда не запрашивались</string>
+    <string name="permission_status_granted">Предоставлено</string>
+    <string name="permission_status_denied">Отклонено</string>
+    <string name="permission_status_not_requested">Не запрашивается</string>
+    <string name="permission_grant_install_time">Выдано при установке приложения</string>
+    <string name="permission_grant_notifications_on">Вы разрешили уведомления</string>
+    <string name="permission_grant_notifications_off">Уведомления отключены</string>
+    <string name="permission_grant_runtime_granted">Вы это разрешили</string>
+    <string name="permission_grant_runtime_denied">Вы это запретили</string>
+    <string name="permission_grant_never_requested">Никогда не запрашивалось, поэтому не может быть выдано</string>
+    <string name="permission_tap_to_revoke">Нажмите, чтобы отозвать</string>
+    <string name="permission_tap_to_allow">Нажмите, чтобы разрешить</string>
+    <string name="permission_notifications_title">Уведомления</string>
+    <string name="permission_notifications_body">Создание видео может занять от минуты до нескольких часов, и вы не должны держать приложение на экране всё это время. Пока идёт экспорт, приложение показывает одно уведомление: насколько всё продвинулось, сколько примерно осталось и кнопку отмены. Больше ничего не показывается никогда — никаких напоминаний, новостей или рекламы.</string>
+    <string name="permission_notifications_granted">Возможность показывать уведомления — никаких данных, никакой техники.</string>
+    <string name="permission_notifications_denied">Экспорт всё равно идёт — вы просто не видите его прогресс и кнопку отмены вне приложения.</string>
+    <string name="permission_foreground_service_title">Продолжение экспорта</string>
+    <string name="permission_foreground_service_granted">Обычные разрешения, автоматически выданы при установке приложения</string>
+    <string name="permission_foreground_service_body">Android завершает приложение, которое всё ещё занято, через пять минут после того, как вы переключились на другое, — а так оборванный экспорт даёт неиграбельный файл. Сервис переднего плана с уведомлением — единственный способ, которым приложению разрешено продолжать работу. Эти разрешения не дают приложению доступа ни к каким данным, оборудованию или частям вашего устройства, и ничего не запускается, пока вы не начали экспорт.</string>
+    <string name="permission_internal_receiver_title">Внутреннее разрешение приложения</string>
+    <string name="permission_internal_receiver_granted">Выдано при установке; добавлено библиотеками поддержки Android при сборке приложения</string>
+    <string name="permission_internal_receiver_body">Разрешение, которое приложение определяет для себя самого, на уровне подписи: его может иметь только приложение, подписанное тем же ключом — на практике только само это приложение. Оно закрывает дверь, а не открывает: не даёт доступа ни к данным, ни к оборудованию, ни к какой-либо части вашего устройства.</string>
+    <string name="permission_internet_title">Интернет</string>
+    <string name="permission_internet_body">Приложение не может отправить сетевой запрос. Это не обещание с нашей стороны — это гарантирует сам Android, отказывая в доступе к сети приложению без этого разрешения. Оно может попросить Android открыть страницу, когда вы нажимаете на ссылку, — цитируемую работу или лицензию фотографии в статьях о математике либо исходный код приложения, — но открыть страницу не значит её загрузить: адрес уходит в ваш браузер, и обращается к сети он.</string>
+    <string name="permission_location_title">Геолокация</string>
+    <string name="permission_location_body">Никогда не запрашивается — приложение не может узнать, где вы находитесь. Ничему в нём геолокация не нужна.</string>
+    <string name="permission_camera_title">Камера</string>
+    <string name="permission_camera_body">Приложение вычисляет каждый кадр само и передаёт его собственному кодировщику Android. Оно никогда не смотрит через камеру и не может этого.</string>
+    <string name="permission_microphone_title">Микрофон</string>
+    <string name="permission_microphone_body">Никогда не запрашивается. Приложение ничего не записывает.</string>
+    <string name="permission_contacts_title">Контакты</string>
+    <string name="permission_contacts_body">Никогда не запрашивается. Контакты приложению не нужны.</string>
+    <string name="permission_files_title">Фото и файлы</string>
+    <string name="permission_files_body">Сохранение экспортированного изображения или видео идёт через системный выбор файла Android, отправка — через системную панель отправки, воспроизведение видео — через выбранный вами проигрыватель. В каждом случае место выбираете вы, и приложение получает доступ ровно к одному файлу — но не к вашему хранилищу.</string>
+    <string name="permission_advertising_id_title">Рекламный идентификатор</string>
+    <string name="permission_advertising_id_body">В приложении нет рекламных и аналитических библиотек, и рекламный идентификатор никогда не считывается.</string>
+
+
+    <!-- The animated figures in the mathematics articles. -->
+    <string name="math_animation_play">Запустить анимацию</string>
+    <string name="math_animation_pause">Остановить анимацию</string>
+    <string name="math_animation_restart">К первому шагу</string>
+    <string name="math_orbit_case_inside">Остаётся ограниченной</string>
+    <string name="math_orbit_case_cycle">Выходит на цикл</string>
+    <string name="math_orbit_case_escape">Убегает</string>
+    <string name="math_orbit_c">c  = %1$s</string>
+    <string name="math_orbit_step">z%1$s = %2$s</string>
+    <string name="math_orbit_magnitude">|z| = %1$s</string>
+    <string name="math_orbit_bounded">Ещё внутри круга радиуса 2: пока не решено.</string>
+    <string name="math_orbit_escaped">За пределами 2 — эта орбита уходит навсегда. Шаг, на котором она пересекла границу, и задаёт цвет пикселя.</string>
+    <string name="math_escape_value">гладкое значение выхода = %1$s</string>
+    <string name="math_escape_position">÷ плотность цвета 32 = %1$s, то есть %2$s оборота палитры</string>
+    <string name="math_escape_interior">Эта орбита так и не убежала: пиксель получает внутренний цвет.</string>
+    <string name="math_escape_colour">цвет этого пикселя</string>
+    <string name="math_perturbation_step">шаг %1$d</string>
+    <string name="math_perturbation_reference">|Z| (опорная орбита) = %1$s</string>
+    <string name="math_perturbation_offset">|d| (отклонение этого пикселя) = %1$s</string>
+    <string name="math_perturbation_note">Отклонение остаётся обычным числом, а точность несёт опорная орбита.</string>
+    <string name="math_perturbation_rebased">|z| стало меньше |d|: теперь ноль — лучшая опора, отклонение становится значением, а опорная орбита начинается заново. Это точное тождество — поэтому одной орбиты хватает на весь кадр.</string>
+
+    <plurals name="exports_count">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файла</item>
+        <item quantity="many">%1$d файлов</item>
+        <item quantity="other">%1$d файла</item>
+    </plurals>
+    <plurals name="exports_saved_count">
+        <item quantity="one">Сохранён %1$d файл</item>
+        <item quantity="few">Сохранено %1$d файла</item>
+        <item quantity="many">Сохранено %1$d файлов</item>
+        <item quantity="other">Сохранено %1$d файла</item>
+    </plurals>
+    <plurals name="exports_delete_all_confirm">
+        <item quantity="one">Удалить %1$d файл, хранящийся на устройстве?</item>
+        <item quantity="few">Удалить все %1$d файла, хранящиеся на устройстве?</item>
+        <item quantity="many">Удалить все %1$d файлов, хранящихся на устройстве?</item>
+        <item quantity="other">Удалить все %1$d файла, хранящиеся на устройстве?</item>
+    </plurals>
+    <plurals name="queue_waiting">
+        <item quantity="one">%1$d в очереди</item>
+        <item quantity="few">%1$d в очереди</item>
+        <item quantity="many">%1$d в очереди</item>
+        <item quantity="other">%1$d в очереди</item>
+    </plurals>
+    <plurals name="animation_frames">
+        <item quantity="one">%1$d кадр</item>
+        <item quantity="few">%1$d кадра</item>
+        <item quantity="many">%1$d кадров</item>
+        <item quantity="other">%1$d кадра</item>
+    </plurals>
+    <plurals name="viewer_iterations">
+        <item quantity="one">%1$d итерация</item>
+        <item quantity="few">%1$d итерации</item>
+        <item quantity="many">%1$d итераций</item>
+        <item quantity="other">%1$d итерации</item>
+    </plurals>
+    <plurals name="viewer_digits">
+        <item quantity="one">%1$d знак</item>
+        <item quantity="few">%1$d знака</item>
+        <item quantity="many">%1$d знаков</item>
+        <item quantity="other">%1$d знака</item>
+    </plurals>
+</resources>

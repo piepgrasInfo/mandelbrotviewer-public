@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Backup rules for devices older than API 31 (Android 12).
+  Everything the app stores is on-device, so all of it is included in the
+  automatic backup. Whatever this includes has to be described in
+  legal/privacy-policy.md under 'Device backups'.
+
+  Saved places are a file, not a preference, so they need naming explicitly -
+  without this line a new phone restores your palette but loses every location
+  you kept. Exported images and videos are deliberately not backed up: they are
+  disposable copies of something the app can redraw, and the include-only rules
+  here leave them out wherever ExportStore put them.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="bookmarks.json" />
+</full-backup-content>

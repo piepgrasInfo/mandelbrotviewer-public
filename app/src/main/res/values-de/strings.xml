@@ -1,0 +1,303 @@
+<resources>
+    <!-- de translations. Every string in values/strings.xml must also exist here,
+         in the same commit - lint reports a missing one as a MissingTranslation error.
+         app_name repeats the untranslated brand name on purpose. -->
+    <string name="app_name">Mandelbrot Viewer</string>
+
+    <string name="action_palette">Farben</string>
+    <string name="action_bookmarks">Orte</string>
+    <string name="action_export">Bild exportieren</string>
+    <string name="action_math">Theorie</string>
+    <string name="action_about">Über die App</string>
+    <string name="action_hide_controls">Bedienelemente ausblenden</string>
+    <string name="action_show_controls">Bedienelemente einblenden</string>
+    <string name="action_save_place">Diese Ansicht speichern</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_dismiss">Schließen</string>
+    <string name="export_banner_show">Anzeigen</string>
+    <string name="banner_hide">Ausblenden</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_share">Teilen</string>
+    <string name="action_back">Zurück</string>
+
+    <string name="viewer_render_time">%1$d ms</string>
+    <string name="viewer_deep_mode">Tiefenzoom</string>
+    <string name="viewer_position">Re %1$s\nIm %2$s</string>
+    <string name="viewer_computing_orbit">Referenzbahn wird berechnet…</string>
+    <string name="viewer_max_zoom">Maximale Vergrößerung erreicht — kleinere Pixelabstände sind in doppelter Genauigkeit nicht darstellbar.</string>
+    <string name="status_more_info">Für Details tippen</string>
+    <string name="hide_info_box">Infofeld ausblenden</string>
+
+    <string name="palette_title">Farben</string>
+    <string name="palette_ember">Glut</string>
+    <string name="palette_classic">Klassisch</string>
+    <string name="palette_ice">Eis</string>
+    <string name="palette_rainbow">Regenbogen</string>
+    <string name="palette_mono">Monochrom</string>
+    <string name="palette_twilight">Dämmerung</string>
+    <string name="colour_density">Farbdichte</string>
+    <string name="colour_shift">Farbverschiebung</string>
+    <string name="detail_level">Detailgrad</string>
+    <string name="detail_value">%1$s×</string>
+    <string name="detail_at_zoom">%1$s bei dieser Vergrößerung</string>
+    <string name="detail_hint">Mehr Detail löst feinere Verästelungen auf und dauert länger.</string>
+
+    <string name="places_title">Orte</string>
+    <string name="places_built_in">Bekannte Orte</string>
+    <string name="places_saved">Selbst gespeichert</string>
+    <string name="places_empty">Noch nichts gespeichert. Suchen Sie etwas Sehenswertes und verwenden Sie „Diese Ansicht speichern“.</string>
+    <string name="place_name_hint">Name</string>
+    <string name="place_saved">„%1$s“ gespeichert</string>
+    <string name="place_deleted">„%1$s“ gelöscht</string>
+    <string name="bookmark_home">Gesamte Menge</string>
+    <string name="bookmark_seahorse">Seepferdchental</string>
+    <string name="bookmark_elephant">Elefantental</string>
+    <string name="bookmark_triple_spiral">Dreifachspirale</string>
+    <string name="bookmark_deep">Tiefer Tauchgang (10^100)</string>
+
+    <string name="action_julia">Julia-Mengen</string>
+    <string name="action_more">Mehr</string>
+    <string name="julia_title">Julia-Mengen</string>
+    <string name="julia_explain">Dieselbe Formel, z² + c, nur mit festem c und dem Bildpunkt als Startwert. Jeder Punkt der Mandelbrot-Menge ist das c einer anderen Julia-Menge — Punkte innerhalb ergeben zusammenhängende Formen, Punkte außerhalb Staub.</string>
+    <string name="julia_from_centre">Die Mitte dieser Ansicht</string>
+    <string name="julia_parameter">c = %1$s</string>
+    <string name="julia_open">Öffnen</string>
+    <string name="julia_presets">Klassische Parameter</string>
+    <string name="julia_current">Zeigt die Julia-Menge zu c = %1$s</string>
+    <string name="julia_back">Zurück zur Mandelbrot-Menge</string>
+    <string name="julia_dendrite">Dendrit</string>
+    <string name="julia_douady_rabbit">Douady-Hase</string>
+    <string name="julia_siegel_disc">Siegel-Scheibe</string>
+    <string name="julia_spiral">Spirale</string>
+    <string name="julia_dragon">Drache</string>
+    <string name="julia_galaxy">Galaxie</string>
+    <string name="julia_basilica">Basilika</string>
+    <string name="julia_circle">Einheitskreis</string>
+    <string name="julia_san_marco">San Marco</string>
+
+    <string name="action_animation">Animation erstellen</string>
+    <string name="action_play">Abspielen</string>
+    <string name="animation_title">Zoom-Animation</string>
+    <string name="animation_start">Start</string>
+    <string name="animation_end">Ziel</string>
+    <string name="animation_use_current">Aktuelle Ansicht</string>
+    <string name="animation_use_whole">Gesamte Menge</string>
+    <string name="animation_pick_place">Ein gespeicherter Ort</string>
+    <string name="animation_reverse">Enden tauschen</string>
+    <string name="animation_duration">Länge</string>
+    <string name="animation_duration_value">%1$d s</string>
+    <string name="animation_frame_rate">Bilder pro Sekunde</string>
+    <string name="animation_frame_rate_value">%1$d fps</string>
+    <string name="animation_size">Videogröße</string>
+    <string name="animation_codec">Codec</string>
+    <string name="animation_codec_unavailable">Dieses Gerät hat keinen %1$s-Encoder für %2$d × %3$d. Wählen Sie einen anderen Codec oder eine andere Größe.</string>
+    <string name="encoders_title">Encoder auf diesem Gerät</string>
+    <string name="encoders_none">Dieses Gerät meldet keinen Video-Encoder.</string>
+    <string name="encoder_hardware">Hardware</string>
+    <string name="encoder_software">Software</string>
+    <string name="encoder_limits">%1$s bis %2$s, Schritt %3$s, %4$s–%5$s Mbit/s</string>
+    <string name="encoder_size_ok">unterstützt</string>
+    <string name="encoder_size_rotated">unterstützt quer gedreht %1$s</string>
+    <string name="encoder_size_no">nicht unterstützt</string>
+    <string name="animation_easing">Weicher Anfang und Schluss</string>
+    <string name="animation_easing_hint">Beginnt und endet in Ruhe, statt durchgehend gleich schnell zu zoomen.</string>
+    <string name="animation_zoom_factor">Zoom %1$s×</string>
+    <string name="animation_cost_hint">Jedes Einzelbild wird neu berechnet. Ein tiefer Zoom mit hoher Bildrate kann lange dauern. Sie können währenddessen andere Apps benutzen; eine Benachrichtigung zeigt den Fortschritt.</string>
+    <string name="animation_same_ends">Wählen Sie zwei verschiedene Ansichten — Start und Ziel zeigen dasselbe.</string>
+    <string name="queue_title">Export-Warteschlange</string>
+    <string name="job_kind_video">Zoom-Animation</string>
+    <string name="job_kind_image">Bild</string>
+    <string name="queue_start_now">Diesen jetzt rendern</string>
+    <string name="queue_cannot">Das ist gerade nicht möglich.</string>
+    <string name="queue_pause">Pause</string>
+    <string name="queue_resume">Fortsetzen</string>
+    <string name="queue_state_queued">Wartet</string>
+    <string name="queue_state_paused">Pausiert</string>
+    <string name="queue_state_done">Fertig</string>
+    <string name="queue_state_failed">Fehlgeschlagen</string>
+    <string name="queue_state_cancelled">Abgebrochen</string>
+    <string name="queue_state_interrupted">Unterbrochen — die App wurde während der Berechnung beendet</string>
+    <string name="queue_empty">Nichts in der Warteschlange. Exportieren Sie ein Bild oder erstellen Sie eine Zoom-Animation — beides erscheint hier.</string>
+    <string name="queue_hold">Warteschlange anhalten</string>
+    <string name="queue_hold_hint">Beendet, was gerade läuft, und startet nichts Neues.</string>
+    <string name="queue_drag_hint">Auftrag gedrückt halten und ziehen, um ihn einzuordnen. Der Auftrag, der gerendert wird, steht oben.</string>
+    <string name="queue_retry">Erneut berechnen</string>
+    <string name="queue_remove">Entfernen</string>
+    <string name="queue_clear_finished">Fertige entfernen</string>
+    <string name="queue_added">Zur Warteschlange hinzugefügt</string>
+    <string name="queue_show">Anzeigen</string>
+    <string name="queue_estimated">Geschätzt %1$s</string>
+    <string name="queue_elapsed">%1$s vergangen</string>
+    <string name="queue_paused_notice">Pausierte Aufträge halten die App am Laufen, damit die halb geschriebene Datei nicht verloren geht.</string>
+    <string name="animation_accuracy_close">Dauerte %1$s, etwa wie geschätzt</string>
+    <string name="animation_accuracy_over">Dauerte %1$s, %2$d%% länger als geschätzt</string>
+    <string name="animation_accuracy_under">Dauerte %1$s, %2$d%% schneller als geschätzt</string>
+    <string name="animation_preparing_percent">Referenzbahn %1$d%%</string>
+    <string name="animation_estimate">etwa %1$s</string>
+    <string name="time_bare_under_minute">eine Minute</string>
+    <string name="time_bare_minutes">%1$d min</string>
+    <string name="time_bare_hours">%1$d h %2$d min</string>
+    <string name="animation_depth_warning">Dieser Zoom reicht tief genug, um hochgenaue Arithmetik zu erfordern. Jeder weitere Faktor zehn kostet mehr als der vorige, und die gemeinsame Referenzbahn wächst noch schneller — rechnen Sie mit Minuten Vorlauf vor dem ersten Einzelbild.</string>
+    <string name="animation_estimate_label">Geschätzt %1$s auf diesem Gerät</string>
+    <string name="animation_rendering">Bild %1$d von %2$d</string>
+    <string name="animation_done">Das Video ist fertig und liegt unter „Exporte“.</string>
+    <string name="animation_failed">Das Video konnte nicht erstellt werden.</string>
+    <string name="animation_saved">Video gespeichert.</string>
+    <string name="animation_no_app">Keine App auf diesem Gerät kann das Video abspielen oder empfangen.</string>
+    <string name="time_left_under_minute">noch weniger als eine Minute</string>
+    <string name="time_left_minutes">noch etwa %1$d min</string>
+    <string name="time_left_hours">noch etwa %1$d h %2$d min</string>
+    <string name="video_channel_name">Videoexport</string>
+    <string name="video_channel_description">Fortschritt eines Videos, das gerade erstellt wird</string>
+
+    <string name="export_add_to_queue">Zur Warteschlange</string>
+    <string name="export_title">Bild exportieren</string>
+    <string name="export_size_screen">Bildschirmgröße</string>
+    <string name="export_size_hd">HD</string>
+    <string name="export_size_fullhd">Full HD</string>
+    <string name="export_size_uhd">4K</string>
+    <string name="export_dimensions">%1$d × %2$d</string>
+    <string name="export_size_screen_value">%1$d × %2$d (Bildschirm)</string>
+    <string name="export_failed">Das Bild konnte nicht erstellt werden.</string>
+    <string name="export_saved">Bild gespeichert.</string>
+    <string name="export_no_app">Keine App kann das Bild entgegennehmen.</string>
+
+    <string name="exports_title">Exporte</string>
+    <string name="exports_open">Öffnen</string>
+    <string name="exports_save_all">Alle in einen Ordner speichern</string>
+    <string name="exports_delete_all">Alle löschen</string>
+    <string name="exports_empty">Noch nichts exportiert. Exportieren Sie ein Bild oder erstellen Sie eine Zoom-Animation — beides wird hier aufbewahrt.</string>
+    <string name="exports_location">Abgelegt in %1$s</string>
+    <string name="exports_kept_hint">Hier wird nichts automatisch gelöscht. Mit „Speichern“ kopieren Sie einen Export an einen beliebigen Ort auf Ihrem Gerät.</string>
+    <string name="exports_kept_short">Bleibt unter „Exporte“, bis Sie es löschen.</string>
+
+    <string name="about_title">Über die App</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_what">Mandelbrot Viewer zeichnet die Mandelbrot-Menge und lässt Sie hineinzoomen — weit über den Punkt hinaus, an dem gewöhnliche Gleitkommaarithmetik endet. Dafür wird der Mittelpunkt der Ansicht mit Hunderten von Stellen geführt und jeder Bildpunkt als kleiner Abstand zu einer einzigen hochgenauen Referenzbahn berechnet.</string>
+    <string name="about_offline">Alles wird auf diesem Gerät berechnet. Die App hat keine Internet-Berechtigung, erhebt nichts und sendet nichts.</string>
+    <string name="about_more">Dieselbe Maschinerie zeichnet die Julia-Menge zu jedem gewählten Parameter — auch zu einem, der hundert Stellen tief in der Mandelbrot-Menge liegt — und berechnet den Zoom zwischen zwei Ansichten als MP4 zum Abspielen, Teilen oder Speichern.</string>
+    <string name="about_license">Mandelbrot Viewer ist Open-Source-Software unter der MIT-Lizenz. Der vollständige Quellcode ist veröffentlicht; Sie dürfen ihn nutzen, untersuchen, verändern und weitergeben, auch kommerziell.</string>
+    <string name="about_legal">Rechtliches</string>
+    <string name="document_missing">Dieses Dokument wurde der App noch nicht hinzugefügt.</string>
+    <string name="legal_privacy">Datenschutzerklärung</string>
+    <string name="legal_terms">Nutzungsbedingungen</string>
+    <string name="legal_license">Lizenz</string>
+    <string name="legal_permissions">Berechtigungen</string>
+    <string name="legal_source">Quellcode</string>
+
+    <string name="math_title">Theorie</string>
+    <string name="math_brief_title">Kurz gefasst</string>
+    <string name="math_brief_summary">Die ganze Idee in wenigen Minuten: die Formel, die Regel für das Entweichen und woher die Farben kommen.</string>
+    <string name="math_detail_title">Im Detail</string>
+    <string name="math_detail_summary">Geschichte, Herleitungen und ein durchgerechnetes Beispiel für die Farbberechnung eines Bildpunkts — mit Fußnoten und Quellen.</string>
+
+    <string name="details_title">Aktuelle Ansicht</string>
+    <string name="details_kind">Fraktal</string>
+    <string name="details_kind_mandelbrot">Mandelbrot-Menge</string>
+    <string name="details_kind_julia">Julia-Menge, c = %1$s</string>
+    <string name="details_magnification">Vergrößerung</string>
+    <string name="details_center">Mittelpunkt</string>
+    <string name="details_span">Breite der Ansicht (kürzere Seite)</string>
+    <string name="details_iterations">Iterationsbudget</string>
+    <string name="details_digits">Genauigkeitsstellen</string>
+    <string name="details_deep">Tiefer Zoom (Perturbation)</string>
+    <string name="details_yes">Ja</string>
+    <string name="details_no">Nein</string>
+    <string name="details_palette">Palette</string>
+    <string name="details_render">Letztes Rendern</string>
+
+    <string name="settings_display">Anzeige</string>
+    <string name="settings_status_panel">Statusfeld</string>
+    <string name="settings_status_panel_hint">Das Feld in der Ecke des Betrachters mit Vergrößerung, Koordinaten und Render-Details.</string>
+
+    <string name="permissions_intro">Jede Berechtigung, die diese App besitzt, warum sie da ist und was passiert, wenn Sie sie ablehnen — auch die, nach denen sie nie fragt.</string>
+    <string name="permissions_never_title">Nie angefragt</string>
+    <string name="permission_status_granted">Erteilt</string>
+    <string name="permission_status_denied">Abgelehnt</string>
+    <string name="permission_status_not_requested">Nicht angefragt</string>
+    <string name="permission_grant_install_time">Bei der Installation der App erteilt</string>
+    <string name="permission_grant_notifications_on">Sie haben Benachrichtigungen erlaubt</string>
+    <string name="permission_grant_notifications_off">Benachrichtigungen sind aus</string>
+    <string name="permission_grant_runtime_granted">Sie haben dies erlaubt</string>
+    <string name="permission_grant_runtime_denied">Sie haben dies abgelehnt</string>
+    <string name="permission_grant_never_requested">Nie angefragt, kann also nie erteilt werden</string>
+    <string name="permission_tap_to_revoke">Zum Widerrufen tippen</string>
+    <string name="permission_tap_to_allow">Zum Erlauben tippen</string>
+    <string name="permission_notifications_title">Benachrichtigungen</string>
+    <string name="permission_notifications_body">Ein Video zu erstellen kann eine Minute bis Stunden dauern, und Sie sollten die App dafür nicht auf dem Bildschirm halten müssen. Während ein Export läuft, zeigt die App eine Benachrichtigung: wie weit er ist, ungefähr wie lange noch, und eine Schaltfläche zum Abbrechen. Sonst wird nie etwas angezeigt — keine Erinnerungen, keine Neuigkeiten, keine Werbung.</string>
+    <string name="permission_notifications_granted">Die Fähigkeit, Benachrichtigungen zu zeigen — keine Daten, keine Hardware.</string>
+    <string name="permission_notifications_denied">Der Export läuft trotzdem — Sie sehen nur seinen Fortschritt und die Abbrechen-Schaltfläche außerhalb der App nicht.</string>
+    <string name="permission_foreground_service_title">Exporte am Laufen halten</string>
+    <string name="permission_foreground_service_granted">Normale Berechtigungen, automatisch bei der Installation erteilt</string>
+    <string name="permission_foreground_service_body">Android beendet eine App, die noch beschäftigt ist, fünf Minuten nachdem Sie weggeschaltet haben, und ein so beendeter Export ist eine unspielbare Datei. Einen Vordergrunddienst mit der Benachrichtigung zu halten ist der eine Weg, wie eine App weiterlaufen darf. Diese Berechtigungen geben der App keinen Zugriff auf Daten, Hardware oder einen Teil Ihres Geräts, und nichts läuft, außer Sie haben einen Export gestartet.</string>
+    <string name="permission_internal_receiver_title">Interne App-Berechtigung</string>
+    <string name="permission_internal_receiver_granted">Bei der Installation erteilt, von Androids Unterstützungsbibliotheken beim Bauen der App hinzugefügt</string>
+    <string name="permission_internal_receiver_body">Eine Berechtigung, die die App für sich selbst definiert, auf Signatur-Ebene: Nur eine App mit demselben Signaturschlüssel könnte sie je halten — in der Praxis nur diese App. Sie schließt eine Tür, sie öffnet keine: Sie gibt Zugriff auf keine Daten, keine Hardware und keinen Teil Ihres Geräts.</string>
+    <string name="permission_internet_title">Internet</string>
+    <string name="permission_internet_body">Die App kann keine Netzwerkanfrage stellen. Das ist kein Versprechen über unsere Absichten; Android erzwingt es, indem es einer App ohne diese Berechtigung den Netzwerkzugang verweigert. Sie kann Android bitten, eine Seite zu öffnen, wenn Sie auf einen Link tippen — eine zitierte Arbeit oder die Lizenz eines Fotos in den Mathematik-Artikeln oder den Quellcode der App —, aber eine Seite zu öffnen ist nicht dasselbe wie sie abzurufen: Die Adresse geht an Ihren Browser, und dieser übernimmt die Kommunikation.</string>
+    <string name="permission_location_title">Standort</string>
+    <string name="permission_location_body">Nie angefragt, also kann die App nicht sehen, wo Sie sind. Nichts in ihr hat einen Verwendungszweck für Ihren Standort.</string>
+    <string name="permission_camera_title">Kamera</string>
+    <string name="permission_camera_body">Die App berechnet jedes Bild selbst und übergibt es Androids eigenem Encoder. Sie schaut nie durch eine Kamera und kann es nicht.</string>
+    <string name="permission_microphone_title">Mikrofon</string>
+    <string name="permission_microphone_body">Nie angefragt. Die App nimmt nichts auf.</string>
+    <string name="permission_contacts_title">Kontakte</string>
+    <string name="permission_contacts_body">Nie angefragt. Die App hat keinen Verwendungszweck für Ihre Kontakte.</string>
+    <string name="permission_files_title">Fotos und Dateien</string>
+    <string name="permission_files_body">Beim Speichern eines exportierten Bildes oder Videos wählt Androids Dateiauswahl, beim Teilen das Teilen-Menü, beim Abspielen eines Videos ein Player Ihrer Wahl. In jedem Fall wählen Sie das Ziel, und die App erhält Zugriff auf genau diese eine Datei — nie auf Ihren Speicher.</string>
+    <string name="permission_advertising_id_title">Werbe-ID</string>
+    <string name="permission_advertising_id_body">Die App enthält keine Werbe- und keine Analyse-Bibliothek, und die Werbe-ID wird niemals gelesen.</string>
+
+
+    <!-- The animated figures in the mathematics articles. -->
+    <string name="math_animation_play">Animation abspielen</string>
+    <string name="math_animation_pause">Animation anhalten</string>
+    <string name="math_animation_restart">Zurück zum ersten Schritt</string>
+    <string name="math_orbit_case_inside">Bleibt beschränkt</string>
+    <string name="math_orbit_case_cycle">Geht in einen Zyklus</string>
+    <string name="math_orbit_case_escape">Entkommt</string>
+    <string name="math_orbit_c">c  = %1$s</string>
+    <string name="math_orbit_step">z%1$s = %2$s</string>
+    <string name="math_orbit_magnitude">|z| = %1$s</string>
+    <string name="math_orbit_bounded">Noch innerhalb des Kreises mit Radius 2: bisher unentschieden.</string>
+    <string name="math_orbit_escaped">Über 2 hinaus, dieser Orbit verschwindet endgültig. Der Schritt, bei dem er die Grenze überschreitet, färbt das Pixel.</string>
+    <string name="math_escape_value">glatter Austrittswert = %1$s</string>
+    <string name="math_escape_position">÷ Farbdichte 32 = %1$s, also %2$s des Palettenumlaufs</string>
+    <string name="math_escape_interior">Dieser Orbit ist nie entkommen: Das Pixel bekommt die Innenfarbe.</string>
+    <string name="math_escape_colour">die Farbe dieses Pixels</string>
+    <string name="math_perturbation_step">Schritt %1$d</string>
+    <string name="math_perturbation_reference">|Z| (die Referenzbahn) = %1$s</string>
+    <string name="math_perturbation_offset">|d| (die Abweichung dieses Pixels) = %1$s</string>
+    <string name="math_perturbation_note">Die Abweichung bleibt eine gewöhnliche Zahl, während die Referenz die Genauigkeit trägt.</string>
+    <string name="math_perturbation_rebased">|z| ist unter |d| gefallen: Null ist jetzt die bessere Referenz, die Abweichung wird zum Wert und die Referenz beginnt neu. Das ist exakt — deshalb genügt eine Bahn für das ganze Bild.</string>
+
+    <plurals name="exports_count">
+        <item quantity="one">%1$d Export</item>
+        <item quantity="other">%1$d Exporte</item>
+    </plurals>
+    <plurals name="exports_saved_count">
+        <item quantity="one">%1$d Datei gespeichert</item>
+        <item quantity="other">%1$d Dateien gespeichert</item>
+    </plurals>
+    <plurals name="exports_delete_all_confirm">
+        <item quantity="one">Den %1$d Export auf diesem Gerät löschen?</item>
+        <item quantity="other">Alle %1$d Exporte auf diesem Gerät löschen?</item>
+    </plurals>
+    <plurals name="queue_waiting">
+        <item quantity="one">%1$d wartet</item>
+        <item quantity="other">%1$d warten</item>
+    </plurals>
+    <plurals name="animation_frames">
+        <item quantity="one">%1$d Einzelbild</item>
+        <item quantity="other">%1$d Einzelbilder</item>
+    </plurals>
+    <plurals name="viewer_iterations">
+        <item quantity="one">%1$d Iteration</item>
+        <item quantity="other">%1$d Iterationen</item>
+    </plurals>
+    <plurals name="viewer_digits">
+        <item quantity="one">%1$d Stelle</item>
+        <item quantity="other">%1$d Stellen</item>
+    </plurals>
+</resources>

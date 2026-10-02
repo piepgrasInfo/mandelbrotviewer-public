@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Two entries for one directory, because ExportStore falls back to internal
+         storage when a device has no external storage mounted. A FileProvider path
+         that is not declared here fails at share time, not at write time. -->
+    <external-files-path name="exports" path="exports/" />
+    <files-path name="internal_exports" path="exports/" />
+</paths>

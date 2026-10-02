@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permissions — Mandelbrot Viewer - Mandelbrot Viewer</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 40rem;
+         margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  h3 { font-size: 1rem; margin-top: 1.4rem; }
+  ul { padding-left: 1.3rem; }
+  code { background: #f5f5f5; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #16181c; color: #e6e6e6; }
+    code { background: #22252b; }
+    a { color: #7fb0ff; }
+  }
+</style>
+</head>
+<body>
+<h1>Permissions — Mandelbrot Viewer</h1>
+<p><strong>Effective date: 2026-10-03</strong></p>
+<p><strong>Published at:</strong> <a href="https://piepgras.info/legal/mandelbrot-viewer/permissions/" target="_blank" rel="noopener">https://piepgras.info/legal/mandelbrot-viewer/permissions/</a></p>
+<p>Every permission the installed app holds, why it is there, and what happens if you refuse it.</p>
+<h2>Requested from you</h2>
+<h3><code>android.permission.POST_NOTIFICATIONS</code> (Android 13 and later)</h3>
+<p><strong>What it is:</strong> permission to show you notifications.</p>
+<p><strong>Why it is there:</strong> creating a video can take anything from a minute to hours, and you should not have to keep the app on screen for all of it. While an export is running, the app shows one notification: how far it has got, roughly how long is left, and a button to cancel. If you were in another app when it finished, one line tells you the export is ready. Nothing else is ever notified — no reminders, no news, no promotions.</p>
+<p><strong>When you are asked:</strong> the first time you create a video, and not before.</p>
+<p><strong>What it grants:</strong> the ability to post notifications. No data, no hardware.</p>
+<p><strong>If you refuse:</strong> the export still runs, and the app still keeps working after you switch away. You just do not see the progress or the cancel button outside the app, and are not told when it is done.</p>
+<h2>Granted at install</h2>
+<h3><code>android.permission.FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_DATA_SYNC</code> (Android 14) and <code>FOREGROUND_SERVICE_MEDIA_PROCESSING</code> (Android 15 and later)</h3>
+<p><strong>What they are:</strong> &quot;normal&quot; permissions, granted automatically, that let an app tell Android it is in the middle of something you asked for and should not be stopped when you leave it. Android requires the second or third one, depending on the version, to name the kind of work being done: here, processing media.</p>
+<p><strong>Why they are there:</strong> exports. Android ends an app that is still busy five minutes after you have switched away from it, and an export ended that way is an unplayable file. Holding a foreground service, with the notification described above, is the one way an app is allowed to keep going. Android&#x27;s own rules limit this kind of work to six hours a day.</p>
+<p><strong>What they grant:</strong> the right to keep running, with a visible notification, while an export is running — and nothing else. They give the app no access to any data, hardware or part of your device, and nothing runs unless you have started an export.</p>
+<p><strong>If you refuse:</strong> they are not refusable. If you would rather the app did not work in the background, cancel the export, or simply do not start one.</p>
+<h3><code>info.piepgras.mandelbrotviewer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code></h3>
+<p><strong>What it is:</strong> a permission the app defines for itself, at <em>signature</em> protection level, meaning only an app signed with the same key could ever hold it — in practice, only this app.</p>
+<p><strong>Why it is there:</strong> it is not written in the app&#x27;s own manifest. Android&#x27;s own support libraries (AndroidX Core) add it automatically when the app is built, and use it to make sure the broadcast receivers they register internally are not reachable by other apps. It exists to <em>close</em> a door, not to open one.</p>
+<p><strong>What it grants:</strong> nothing you would recognise as a capability. It gives access to no data, no hardware and no part of your device. It is listed here only because the installed app really does hold it, and a list that covered only hand-written permissions would be misleading.</p>
+<p><strong>If you refuse:</strong> it is not refusable, and there is nothing to refuse.</p>
+<h2>Permissions the app deliberately does not have</h2>
+<p>Worth stating explicitly, because their absence is what the privacy policy rests on:</p>
+<ul>
+<li><strong>No <code>INTERNET</code>.</strong> The app cannot make a network request. This is not a promise about our intentions; it is enforced by Android, which refuses network access to an app that has not declared this permission. Every claim in the privacy policy about data not leaving your device follows from it.</li>
+</ul>
+<p>If the app ever gains the ability to send anything over a network, this document and the privacy policy change in the same commit.</p>
+<p>The app can ask Android to open a page, and does so only when you tap a link: the DOI of a paper cited in the mathematics articles, the licence of a photograph credited there, or the address of the app&#x27;s source code on the About screen. Opening a page is not the same as fetching one: Android hands the address to your browser, and that app does the talking. This app still cannot make a network request, and every address it hands over is fixed in the app and contains nothing about you.</p>
+<ul>
+<li><strong>No storage permissions.</strong> Saving an exported picture or video uses Android&#x27;s file picker, sharing one uses the share sheet, and playing a video hands it to a player you pick. In every case you choose the destination and the app is handed access to that single file. It never gains access to your storage, your photo library or anything else you have not pointed it at.</li>
+<li><strong>No camera or microphone for video.</strong> The app renders video by computing every frame itself and handing them to Android&#x27;s own encoder. It records nothing.</li>
+<li><strong>No location, camera, microphone, contacts, or advertising identifier.</strong></li>
+</ul>
+</body>
+</html>
