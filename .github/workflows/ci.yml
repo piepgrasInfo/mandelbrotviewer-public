@@ -32,7 +32,11 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      # Only platform-tools: the action's default also asks for the legacy "tools" package,
+      # which Google's repository no longer has, and sdkmanager fails the step on it.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       # compileSdk is 37, newer than the platforms the runner image ships with.
       - name: Install Android platform 37
