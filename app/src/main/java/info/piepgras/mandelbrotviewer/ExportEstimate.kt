@@ -106,7 +106,7 @@ class ExportWorkPlan(
             surfaceHeight: Int,
             detail: Float,
         ): ExportWorkPlan {
-            val (width, height) = VideoDimensions.forSize(plan.size, surfaceWidth, surfaceHeight)
+            val (width, height) = VideoDimensions.forSize(plan.size, surfaceWidth, surfaceHeight, plan.customWidth, plan.customHeight)
             val path = plan.path()
             val count = path.frameCount
             val work = DoubleArray(count)

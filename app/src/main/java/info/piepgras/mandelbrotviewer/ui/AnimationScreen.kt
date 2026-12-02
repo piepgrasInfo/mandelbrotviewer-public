@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -103,6 +104,8 @@ fun AnimationScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val plan by viewModel.animation.collectAsStateWithLifecycle()
+    val benchmarked by viewModel.benchmarked.collectAsStateWithLifecycle()
+    val benchmarkProgress by viewModel.benchmarkProgress.collectAsStateWithLifecycle()
     val saved by viewModel.bookmarks.saved.collectAsStateWithLifecycle()
     val jobs by viewModel.jobs.collectAsStateWithLifecycle()
     // The zoom this screen is about: the one being rendered, or failing that the last
@@ -235,12 +238,17 @@ fun AnimationScreen(
             )
 
             // Walks the whole zoom path, so it is remembered rather than rebuilt on
-            // every tick of the progress bar below it.
-            val forecast = remember(plan, state.detail) { viewModel.forecast(plan) }
+            // every tick of the progress bar below it. The benchmark flag is a key
+            // because the estimate is the one thing on this screen a benchmark
+            // changes from the outside.
+            val forecast = remember(plan, state.detail, benchmarked) { viewModel.forecast(plan) }
             Summary(
                 plan = plan,
                 dimensionsFor = viewModel::videoDimensions,
                 forecast = forecast,
+                benchmarked = benchmarked,
+                benchmarkProgress = benchmarkProgress,
+                onBenchmark = viewModel::runBenchmark,
             )
 
             if (plan.isDegenerate) {
@@ -253,9 +261,11 @@ fun AnimationScreen(
 
             // Read once per plan: it is a codec-list query, not something to repeat on
             // every recomposition of a screen with a live progress bar on it.
-            val codecUsable = remember(plan.size, plan.codec) { viewModel.codecAvailable(plan.codec, plan.size) }
+            val codecUsable = remember(plan.size, plan.customWidth, plan.customHeight, plan.codec) {
+                viewModel.codecAvailable(plan.codec, plan.size, plan.customWidth, plan.customHeight)
+            }
             if (!codecUsable) {
-                val (width, height) = viewModel.videoDimensions(plan.size)
+                val (width, height) = viewModel.videoDimensions(plan.size, plan.customWidth, plan.customHeight)
                 Text(
                     text = stringResource(R.string.animation_codec_unavailable, plan.codec.label, width, height),
                     style = MaterialTheme.typography.bodySmall,
@@ -429,14 +439,52 @@ private fun EndCard(
 @Composable
 private fun Settings(
     plan: AnimationPlan,
-    dimensionsFor: (ExportResolution) -> Pair<Int, Int>,
-    codecAvailable: (VideoCodec, ExportResolution) -> Boolean,
+    dimensionsFor: (ExportResolution, Int, Int) -> Pair<Int, Int>,
+    codecAvailable: (VideoCodec, ExportResolution, Int, Int) -> Boolean,
     onDuration: (Int) -> Unit,
     onFrameRate: (Int) -> Unit,
-    onSize: (ExportResolution) -> Unit,
+    onSize: (ExportResolution, Int, Int) -> Unit,
     onCodec: (VideoCodec) -> Unit,
     onEasing: (ZoomEasing) -> Unit,
 ) {
+    var editingDuration by remember { mutableStateOf(false) }
+    var editingFps by remember { mutableStateOf(false) }
+    var editingSize by remember { mutableStateOf(false) }
+
+    if (editingDuration) {
+        NumberDialog(
+            title = stringResource(R.string.animation_custom_duration_title),
+            initialValue = plan.durationSeconds,
+            min = AnimationPlan.MIN_DURATION,
+            max = AnimationPlan.MAX_DURATION,
+            invalid = stringResource(R.string.animation_custom_invalid_duration),
+            onConfirm = onDuration,
+            onDismiss = { editingDuration = false },
+        )
+    }
+    if (editingFps) {
+        NumberDialog(
+            title = stringResource(R.string.animation_custom_fps_title),
+            initialValue = plan.fps,
+            min = AnimationPlan.MIN_FPS,
+            max = AnimationPlan.MAX_FPS,
+            invalid = stringResource(R.string.animation_custom_invalid_fps),
+            onConfirm = onFrameRate,
+            onDismiss = { editingFps = false },
+        )
+    }
+    if (editingSize) {
+        CustomSizeDialog(
+            initialWidth = plan.customWidth,
+            initialHeight = plan.customHeight,
+            onConfirm = { width, height ->
+                onSize(ExportResolution.CUSTOM, width, height)
+                editingSize = false
+            },
+            onDismiss = { editingSize = false },
+        )
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.animation_duration), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -444,10 +492,24 @@ private fun Settings(
                 FilterChip(
                     selected = plan.durationSeconds == seconds,
                     onClick = { onDuration(seconds) },
-                   
                     label = { Text(stringResource(R.string.animation_duration_value, seconds)) },
                 )
             }
+            // The custom chip wears the chosen number once a number has been chosen,
+            // because "Custom…" is a mystery and "45 s" is the plan.
+            FilterChip(
+                selected = plan.durationSeconds !in AnimationPlan.DURATIONS,
+                onClick = { editingDuration = true },
+                label = {
+                    Text(
+                        if (plan.durationSeconds in AnimationPlan.DURATIONS) {
+                            stringResource(R.string.animation_custom_duration)
+                        } else {
+                            stringResource(R.string.animation_duration_value, plan.durationSeconds)
+                        }
+                    )
+                },
+            )
         }
 
         Text(
@@ -460,10 +522,22 @@ private fun Settings(
                 FilterChip(
                     selected = plan.fps == fps,
                     onClick = { onFrameRate(fps) },
-                   
                     label = { Text(stringResource(R.string.animation_frame_rate_value, fps)) },
                 )
             }
+            FilterChip(
+                selected = plan.fps !in AnimationPlan.FRAME_RATES,
+                onClick = { editingFps = true },
+                label = {
+                    Text(
+                        if (plan.fps in AnimationPlan.FRAME_RATES) {
+                            stringResource(R.string.animation_custom_fps)
+                        } else {
+                            stringResource(R.string.animation_frame_rate_value, plan.fps)
+                        }
+                    )
+                },
+            )
         }
 
         Text(
@@ -472,12 +546,11 @@ private fun Settings(
             modifier = Modifier.padding(top = 8.dp),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (size in ExportResolution.entries) {
-                val (width, height) = dimensionsFor(size)
+            for (size in ExportResolution.entries.filterNot { it.isCustom }) {
+                val (width, height) = dimensionsFor(size, 0, 0)
                 FilterChip(
                     selected = plan.size == size,
-                    onClick = { onSize(size) },
-                   
+                    onClick = { onSize(size, 0, 0) },
                     label = {
                         Text(
                             if (size.isScreen) {
@@ -489,6 +562,19 @@ private fun Settings(
                     },
                 )
             }
+            FilterChip(
+                selected = plan.size.isCustom,
+                onClick = { editingSize = true },
+                label = {
+                    Text(
+                        if (plan.size.isCustom) {
+                            stringResource(R.string.export_dimensions, plan.customWidth, plan.customHeight)
+                        } else {
+                            stringResource(R.string.export_size_custom)
+                        }
+                    )
+                },
+            )
         }
 
         Text(
@@ -499,7 +585,11 @@ private fun Settings(
         // Availability depends on the size: a phone's encoder may stop at 1080p, and an
         // emulator's software encoders stop well short of 4K. A codec this device cannot
         // do at the chosen size is shown, so the user knows it exists, and disabled.
-        val available = remember(plan.size) { VideoCodec.entries.associateWith { codecAvailable(it, plan.size) } }
+        val available = remember(plan.size, plan.customWidth, plan.customHeight) {
+            VideoCodec.entries.associateWith {
+                codecAvailable(it, plan.size, plan.customWidth, plan.customHeight)
+            }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (codec in VideoCodec.entries) {
                 FilterChip(
@@ -529,20 +619,86 @@ private fun Settings(
             Switch(
                 checked = plan.easing == ZoomEasing.SMOOTH,
                 onCheckedChange = { onEasing(if (it) ZoomEasing.SMOOTH else ZoomEasing.LINEAR) },
-               
             )
         }
     }
 }
 
+/**
+ * Asks for one number a preset does not offer — a length, a frame rate — inside
+ * the bounds the plan allows. The bounds are the same ones [onConfirm]'s receiver
+ * will enforce, so the dialog never offers a value the plan would silently clip.
+ */
+@Composable
+private fun NumberDialog(
+    title: String,
+    initialValue: Int,
+    min: Int,
+    max: Int,
+    invalid: String,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var value by remember { mutableStateOf(initialValue.toString()) }
+    var complained by remember { mutableStateOf(false) }
+    val entered = value.toIntOrNull()
+    val valid = entered != null && entered in min..max
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = {
+                        value = it.filter(Char::isDigit).take(5)
+                        complained = false
+                    },
+                    isError = complained,
+                    singleLine = true,
+                )
+                if (complained) {
+                    Text(
+                        text = invalid,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (valid && entered != null) {
+                        onConfirm(entered)
+                    } else {
+                        complained = true
+                    }
+                }
+            ) {
+                Text(stringResource(R.string.action_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
 @Composable
 private fun Summary(
     plan: AnimationPlan,
-    dimensionsFor: (ExportResolution) -> Pair<Int, Int>,
+    dimensionsFor: (ExportResolution, Int, Int) -> Pair<Int, Int>,
     forecast: ExportForecast,
+    benchmarked: Boolean,
+    benchmarkProgress: Float?,
+    onBenchmark: () -> Unit,
 ) {
     val context = LocalContext.current
-    val (width, height) = dimensionsFor(plan.size)
+    val (width, height) = dimensionsFor(plan.size, plan.customWidth, plan.customHeight)
     val frames = plan.frameCount
     // Building the path subtracts two hundred-digit coordinates; not expensive, but
     // not something to redo on every recomposition of a screen with a live progress
@@ -560,19 +716,47 @@ private fun Summary(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            text = stringResource(
-                R.string.animation_estimate_label,
-                context.predictedLabel(forecast.predictedMillis),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        Text(
-            text = stringResource(R.string.animation_cost_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (!benchmarked) {
+            // No estimate until the benchmark has run: a projection without a
+            // measurement behind it is a promise, and this app has been wrong
+            // that way before. What stands in its place is the way to get one.
+            Text(
+                text = stringResource(R.string.benchmark_needed),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            if (benchmarkProgress != null) {
+                Text(
+                    text = stringResource(R.string.benchmark_running),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LinearProgressIndicator(
+                    progress = { benchmarkProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                )
+            } else {
+                Button(onClick = onBenchmark, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(stringResource(R.string.benchmark_run))
+                }
+            }
+        } else {
+            Text(
+                text = stringResource(
+                    R.string.animation_estimate_label,
+                    context.predictedLabel(forecast.predictedMillis),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                text = stringResource(R.string.animation_cost_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         // Only where it is true. A warning shown on every export is a warning nobody
         // reads on the one export it was written for.
         if (forecast.usesPerturbation) {

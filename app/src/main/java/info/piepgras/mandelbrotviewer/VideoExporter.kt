@@ -106,7 +106,7 @@ class VideoExporter(private val store: ExportStore) {
         onProgress: (VideoProgress) -> Unit,
         onRatesMeasured: (RenderRates) -> Unit = {},
     ): File = withContext(Dispatchers.Default) {
-        val (width, height) = VideoDimensions.forSize(plan.size, aspectWidth, aspectHeight)
+        val (width, height) = VideoDimensions.forSize(plan.size, aspectWidth, aspectHeight, plan.customWidth, plan.customHeight)
         val path = plan.path()
         val frameCount = path.frameCount
         // One pass per frame, not the progressive eight-four-two-one: nobody is

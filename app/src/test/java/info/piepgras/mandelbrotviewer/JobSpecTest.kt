@@ -103,6 +103,46 @@ class JobSpecTest {
     }
 
     @Test
+    fun `a custom size travels with the job, and survives a queue written without it`() {
+        // The numbers are what a custom export *is*; a job that came back 0 x 0 would
+        // render a frame nobody asked for. And the queue predates the field, so its
+        // absence in an old file has to mean "not custom", not a parse failure.
+        val spec: JobSpec = JobSpec.of(
+            FractalKind.Mandelbrot, Viewport.HOME, ExportResolution.CUSTOM, appearance,
+            1080, 2400, customWidth = 4000, customHeight = 3000,
+        )
+        val restored = roundTrip(spec) as JobSpec.Image
+        assertEquals(ExportResolution.CUSTOM, restored.resolution)
+        assertEquals(4000, restored.customWidth)
+        assertEquals(3000, restored.customHeight)
+
+        // The queue file is an ExportJob, which is where the spec goes polymorphic.
+        val job = ExportJob(id = "abc", spec = spec, enqueuedAt = 1_000L)
+        val older = json.decodeFromString<ExportJob>(
+            json.encodeToString(job).replace(""","customWidth":4000,"customHeight":3000""", "")
+        )
+        val stripped = older.spec as JobSpec.Image
+        assertEquals(ExportResolution.CUSTOM, stripped.resolution)
+        assertEquals(0, stripped.customWidth)
+        assertEquals(0, stripped.customHeight)
+    }
+
+    @Test
+    fun `a custom video size becomes the plan it describes`() {
+        val plan = AnimationPlan(
+            start = Viewport.HOME,
+            end = DeepLocations.SEAHORSE_VALLEY,
+            size = ExportResolution.CUSTOM,
+            customWidth = 2048,
+            customHeight = 858,
+        )
+        val restored = roundTrip(JobSpec.of(plan, appearance, 1080, 1920)) as JobSpec.Video
+        assertEquals(ExportResolution.CUSTOM, restored.toPlan().size)
+        assertEquals(2048, restored.toPlan().customWidth)
+        assertEquals(858, restored.toPlan().customHeight)
+    }
+
+    @Test
     fun `a queue written before the handoff was removed still loads`() {
         // `destination` was a field on every job while the app could address a render
         // to another machine. Dropping it must cost the user nothing: their queue was

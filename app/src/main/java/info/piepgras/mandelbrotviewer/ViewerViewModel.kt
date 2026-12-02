@@ -13,6 +13,8 @@ import info.piepgras.mandelbrotviewer.fractal.IterationBudget
 import info.piepgras.mandelbrotviewer.fractal.OrbitCache
 import info.piepgras.mandelbrotviewer.fractal.Palette
 import info.piepgras.mandelbrotviewer.fractal.Palettes
+import info.piepgras.mandelbrotviewer.fractal.RenderBenchmark
+import info.piepgras.mandelbrotviewer.fractal.RenderCost
 import info.piepgras.mandelbrotviewer.fractal.RenderRequest
 import info.piepgras.mandelbrotviewer.fractal.Viewport
 import info.piepgras.mandelbrotviewer.fractal.ZoomEasing
@@ -143,6 +145,18 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
      */
     private val _exports = MutableStateFlow<List<ExportEntry>>(emptyList())
     val exports: StateFlow<List<ExportEntry>> = _exports.asStateFlow()
+
+    /**
+     * The benchmark's progress through its ladder while it runs, or null when it
+     * is not. Watched by the animation screen, which offers the button, shows the
+     * climb, and replaces "no estimate" with a number the moment the run lands.
+     */
+    private val _benchmarkProgress = MutableStateFlow<Float?>(null)
+    val benchmarkProgress: StateFlow<Float?> = _benchmarkProgress.asStateFlow()
+
+    /** Whether this device has been benchmarked, from the same preference the forecast gates on. */
+    private val _benchmarked = MutableStateFlow(ViewerPrefs.benchmarked(application))
+    val benchmarked: StateFlow<Boolean> = _benchmarked.asStateFlow()
 
     private val surfaceSize = MutableStateFlow(0 to 0)
     private val interacting = MutableStateFlow(false)
@@ -378,24 +392,92 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setAnimationFrameRate(fps: Int) = _animation.update { it.copy(fps = fps) }
 
-    fun setAnimationSize(size: ExportResolution) = _animation.update { it.copy(size = size) }
+    fun setAnimationSize(size: ExportResolution, customWidth: Int = 0, customHeight: Int = 0) =
+        _animation.update { it.copy(size = size, customWidth = customWidth, customHeight = customHeight) }
 
     fun setAnimationCodec(codec: VideoCodec) = _animation.update { it.copy(codec = codec) }
 
     /** Whether this device can encode [codec] at the frame [size] makes on this screen. */
-    fun codecAvailable(codec: VideoCodec, size: ExportResolution): Boolean {
-        val (width, height) = videoDimensions(size)
+    fun codecAvailable(
+        codec: VideoCodec,
+        size: ExportResolution,
+        customWidth: Int = 0,
+        customHeight: Int = 0,
+    ): Boolean {
+        val (width, height) = videoDimensions(size, customWidth, customHeight)
         return VideoCodecs.isAvailable(codec, width, height)
     }
 
     /** Every encoder on this device and what it says about each size on offer, for the export screen. */
     fun encoderReport(): List<EncoderInfo> =
-        VideoCodecs.report(ExportResolution.entries.map { videoDimensions(it) })
+        // CUSTOM is not on offer here: it has no dimensions until the user types
+        // them, and a codec's answer to "0 x 0" is a question nobody asked.
+        VideoCodecs.report(
+            ExportResolution.entries.filterNot { it.isCustom }.map { videoDimensions(it) }
+        )
 
     fun setAnimationEasing(easing: ZoomEasing) = _animation.update { it.copy(easing = easing) }
 
     /** Swaps the two ends, which turns a zoom in into the same zoom out. */
     fun reverseAnimation() = _animation.update { it.copy(start = it.end, end = it.start) }
+
+    /**
+     * Runs the benchmark the projections are priced in, once, on demand.
+     *
+     * The ladder takes a few seconds — four small patches, two of them at depth
+     * where the orbit is minutes — so it is the user's call, not something the app
+     * does behind their back on first launch. It is repeatable: a second run just
+     * re-measures and overwrites the rates.
+     */
+    fun runBenchmark() {
+        if (_benchmarkProgress.value != null) return
+        _benchmarkProgress.value = 0f
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val detail = _state.value.detail
+                // The ladder's own renderer, separate from the viewer's: no
+                // progressive passes (a 96-pixel patch needs none), no shared
+                // bitmap to contend with, and a private orbit cache so the
+                // rungs' orbits cannot be evicted by a screen render mid-climb.
+                val renderer = FractalRenderer(initialStep = 1)
+                val orbitCache = OrbitCache()
+                val rates = RenderBenchmark.measure(
+                    detail = detail,
+                    render = { kind, rung, maxIter ->
+                        val width = rung.patchWidth
+                        val height = rung.patchHeight
+                        val values = FloatArray(width * height)
+                        var orbitMillis = 0L
+                        if (RenderCost.usesPerturbation(rung.viewport, width, height)) {
+                            // Obtained up front so the render's own timing is
+                            // pixels only: the cache answers the renderer's
+                            // request from memory, and the orbit is priced
+                            // separately, in its own currency.
+                            val started = System.currentTimeMillis()
+                            orbitCache.obtain(kind, rung.viewport, maxIter)
+                                ?: throw ExportCancelledException()
+                            orbitMillis = System.currentTimeMillis() - started
+                        }
+                        val outcome = renderer.render(
+                            RenderRequest(rung.viewport, width, height, maxIter, kind),
+                            values,
+                            orbitCache,
+                        ) ?: throw ExportCancelledException()
+                        RenderBenchmark.Timings(
+                            frameMillis = outcome.elapsedMillis + orbitMillis,
+                            orbitMillis = orbitMillis,
+                        )
+                    },
+                    onProgress = { progress -> _benchmarkProgress.value = progress },
+                )
+                ViewerPrefs.setRenderRates(getApplication(), rates)
+                ViewerPrefs.setBenchmarked(getApplication())
+                _benchmarked.value = true
+            } finally {
+                _benchmarkProgress.value = null
+            }
+        }
+    }
 
     /**
      * What [plan] should take on this device, from the rates the last export measured.
@@ -404,6 +486,11 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
      * while the settings can still be changed rather than an hour into the render.
      */
     fun forecast(plan: AnimationPlan): ExportForecast {
+        if (!ViewerPrefs.benchmarked(getApplication())) {
+            // Not a guess of zero: the screen reads zero as "instant", which is the
+            // one promise this app must never make about a deep zoom.
+            return ExportForecast(predictedMillis = 0L, usesPerturbation = true)
+        }
         val (width, height) = surfaceSize.value
         val work = ExportWorkPlan.of(plan, width, height, _state.value.detail)
         return ExportForecast(
@@ -430,7 +517,13 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
         val work = ExportWorkPlan.of(plan, width, height, _state.value.detail)
         val job = queue.enqueue(
             spec = JobSpec.of(plan, appearance(), width, height),
-            predictedMillis = work.predictedMillis(ViewerPrefs.renderRates(getApplication())),
+            // Zero until the benchmark has run, matching what the animation screen
+            // itself shows: no number, rather than a number with nothing behind it.
+            predictedMillis = if (ViewerPrefs.benchmarked(getApplication())) {
+                work.predictedMillis(ViewerPrefs.renderRates(getApplication()))
+            } else {
+                0L
+            },
         )
         // Keeps the process alive once the user leaves; stops itself when the queue is idle.
         VideoExportService.start(getApplication())
@@ -438,14 +531,20 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Puts a still on the queue, at the view and colours on screen now. */
-    fun enqueueImage(size: ExportResolution): ExportJob {
+    fun enqueueImage(size: ExportResolution, customWidth: Int = 0, customHeight: Int = 0): ExportJob {
         val state = _state.value
         val (width, height) = surfaceSize.value
-        val (frameWidth, frameHeight) = imageExporter.dimensionsFor(size, width, height)
+        val (frameWidth, frameHeight) = imageExporter.dimensionsFor(size, width, height, customWidth, customHeight)
         val work = ExportWorkPlan.ofStill(state.kind, state.viewport, frameWidth, frameHeight, state.detail)
         val job = queue.enqueue(
-            spec = JobSpec.of(state.kind, state.viewport, size, appearance(), width, height),
-            predictedMillis = work.predictedMillis(ViewerPrefs.renderRates(getApplication())),
+            spec = JobSpec.of(state.kind, state.viewport, size, appearance(), width, height, customWidth, customHeight),
+            // Zero until the benchmark has run: the queue shows no estimate rather
+            // than a guess, which is the same rule the animation screen follows.
+            predictedMillis = if (ViewerPrefs.benchmarked(getApplication())) {
+                work.predictedMillis(ViewerPrefs.renderRates(getApplication()))
+            } else {
+                0L
+            },
         )
         VideoExportService.start(getApplication())
         return job
@@ -501,17 +600,31 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
         if (!paused) VideoExportService.start(getApplication())
     }
 
-    fun videoDimensions(size: ExportResolution): Pair<Int, Int> {
+    fun videoDimensions(
+        size: ExportResolution,
+        customWidth: Int = 0,
+        customHeight: Int = 0,
+    ): Pair<Int, Int> {
         val (width, height) = surfaceSize.value
-        return VideoDimensions.forSize(size, width.coerceAtLeast(1), height.coerceAtLeast(1))
+        return VideoDimensions.forSize(size, width.coerceAtLeast(1), height.coerceAtLeast(1), customWidth, customHeight)
     }
 
     // ---- export ---------------------------------------------------------------
 
-    fun exportDimensions(size: ExportResolution): Pair<Int, Int> {
+    fun exportDimensions(
+        size: ExportResolution,
+        customWidth: Int = 0,
+        customHeight: Int = 0,
+    ): Pair<Int, Int> {
         val (width, height) = surfaceSize.value
-        return imageExporter.dimensionsFor(size, width, height)
+        return imageExporter.dimensionsFor(size, width, height, customWidth, customHeight)
     }
+
+    /**
+     * The largest still this device can attempt, so the chooser can say so *before*
+     * a job is queued that would fail once it ran. The same budget the queue enforces.
+     */
+    fun maxImagePixels(): Long = ExportBudget.maxPixels(getApplication())
 
     // ---- the exports themselves ------------------------------------------------
 

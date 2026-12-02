@@ -6,7 +6,7 @@
 
     <string name="action_palette">Farben</string>
     <string name="action_bookmarks">Orte</string>
-    <string name="action_export">Bild exportieren</string>
+    <string name="action_export">Bild erstellen</string>
     <string name="action_math">Theorie</string>
     <string name="action_about">Über die App</string>
     <string name="action_hide_controls">Bedienelemente ausblenden</string>
@@ -14,6 +14,7 @@
     <string name="action_save_place">Diese Ansicht speichern</string>
     <string name="action_save">Speichern</string>
     <string name="action_cancel">Abbrechen</string>
+    <string name="action_ok">OK</string>
     <string name="action_dismiss">Schließen</string>
     <string name="export_banner_show">Anzeigen</string>
     <string name="banner_hide">Ausblenden</string>
@@ -121,7 +122,6 @@
     <string name="queue_empty">Nichts in der Warteschlange. Exportieren Sie ein Bild oder erstellen Sie eine Zoom-Animation — beides erscheint hier.</string>
     <string name="queue_hold">Warteschlange anhalten</string>
     <string name="queue_hold_hint">Beendet, was gerade läuft, und startet nichts Neues.</string>
-    <string name="queue_drag_hint">Auftrag gedrückt halten und ziehen, um ihn einzuordnen. Der Auftrag, der gerendert wird, steht oben.</string>
     <string name="queue_retry">Erneut berechnen</string>
     <string name="queue_remove">Entfernen</string>
     <string name="queue_clear_finished">Fertige entfernen</string>
@@ -129,7 +129,6 @@
     <string name="queue_show">Anzeigen</string>
     <string name="queue_estimated">Geschätzt %1$s</string>
     <string name="queue_elapsed">%1$s vergangen</string>
-    <string name="queue_paused_notice">Pausierte Aufträge halten die App am Laufen, damit die halb geschriebene Datei nicht verloren geht.</string>
     <string name="animation_accuracy_close">Dauerte %1$s, etwa wie geschätzt</string>
     <string name="animation_accuracy_over">Dauerte %1$s, %2$d%% länger als geschätzt</string>
     <string name="animation_accuracy_under">Dauerte %1$s, %2$d%% schneller als geschätzt</string>
@@ -152,11 +151,28 @@
     <string name="video_channel_description">Fortschritt eines Videos, das gerade erstellt wird</string>
 
     <string name="export_add_to_queue">Zur Warteschlange</string>
-    <string name="export_title">Bild exportieren</string>
+    <string name="export_title">Bild erstellen</string>
     <string name="export_size_screen">Bildschirmgröße</string>
     <string name="export_size_hd">HD</string>
     <string name="export_size_fullhd">Full HD</string>
     <string name="export_size_uhd">4K</string>
+    <string name="export_size_uhd8k">8K</string>
+    <string name="export_size_uhd16k">16K</string>
+    <string name="export_size_custom">Benutzerdefiniert…</string>
+    <string name="export_custom_title">Benutzerdefinierte Größe</string>
+    <string name="export_custom_width">Breite</string>
+    <string name="export_custom_height">Höhe</string>
+    <string name="export_custom_invalid">Geben Sie eine Größe zwischen 16 und 32768 Pixeln pro Seite ein.</string>
+    <string name="export_too_large">Diesem Gerät fehlt der Speicher für diese Größe.</string>
+    <string name="animation_custom_duration">Benutzerdefiniert…</string>
+    <string name="animation_custom_duration_title">Länge</string>
+    <string name="animation_custom_fps">Benutzerdefiniert…</string>
+    <string name="animation_custom_fps_title">Bildwiederholrate</string>
+    <string name="animation_custom_invalid_duration">Geben Sie eine Länge zwischen 1 und 1800 Sekunden ein.</string>
+    <string name="animation_custom_invalid_fps">Geben Sie eine Bildwiederholrate zwischen 5 und 120 fps ein.</string>
+    <string name="benchmark_run">Dieses Gerät benchmarken</string>
+    <string name="benchmark_running">Benchmark läuft…</string>
+    <string name="benchmark_needed">Führen Sie den Benchmark aus, um eine Zeit zu erhalten.</string>
     <string name="export_dimensions">%1$d × %2$d</string>
     <string name="export_size_screen_value">%1$d × %2$d (Bildschirm)</string>
     <string name="export_failed">Das Bild konnte nicht erstellt werden.</string>

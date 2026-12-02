@@ -10,12 +10,12 @@ cannot make a network request at all, and it has no account, analytics, ads or
 crash reporting.
 
 - **Website and legal documents:** https://piepgras.info/apps/mandelbrot-viewer/
-- **Google Play:** not yet published
+- **Google Play:** 1.0 released to closed testing — https://play.google.com/store/apps/details?id=info.piepgras.mandelbrotviewer
 - **Licence:** [MIT](LICENSE)
 
 | The whole set | Seahorse Valley | A hundred decades down |
 | --- | --- | --- |
-| ![The Mandelbrot set at the starting view](art/screenshots/01_whole_set.png) | ![Seahorse Valley, one of the built-in landmarks](art/screenshots/02_seahorse_valley.png) | ![A spiral far below the depth a double can resolve](art/screenshots/04_deep_zoom.png) |
+| ![The Mandelbrot set at the starting view](art/screenshots.en-US/01_whole_set.png) | ![Seahorse Valley, one of the built-in landmarks](art/screenshots.en-US/02_seahorse_valley.png) | ![A spiral far below the depth a double can resolve](art/screenshots.en-US/04_deep_zoom.png) |
 
 ## How the deep zoom works
 

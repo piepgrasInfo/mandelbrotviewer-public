@@ -24,8 +24,14 @@ object VideoDimensions {
     const val BLOCK = 2
 
     /** The frame for a resolution: the standard sizes as they are, the screen rounded to even. */
-    fun forSize(size: ExportResolution, surfaceWidth: Int, surfaceHeight: Int): Pair<Int, Int> {
-        val (width, height) = ExportDimensions.forSize(size, surfaceWidth, surfaceHeight)
+    fun forSize(
+        size: ExportResolution,
+        surfaceWidth: Int,
+        surfaceHeight: Int,
+        customWidth: Int = 0,
+        customHeight: Int = 0,
+    ): Pair<Int, Int> {
+        val (width, height) = ExportDimensions.forSizeCapped(size, surfaceWidth, surfaceHeight, customWidth, customHeight)
         return round(width) to round(height)
     }
 

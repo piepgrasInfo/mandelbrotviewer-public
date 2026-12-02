@@ -278,8 +278,9 @@ fun ViewerScreen(
     if (showExport) {
         ExportDialog(
             dimensionsFor = viewModel::exportDimensions,
-            onQueue = { size ->
-                viewModel.enqueueImage(size)
+            maxPixels = viewModel.maxImagePixels(),
+            onQueue = { size, customWidth, customHeight ->
+                viewModel.enqueueImage(size, customWidth, customHeight)
                 showExport = false
                 scope.launch {
                     val result = snackbarHost.showSnackbar(queuedMessage, actionLabel = showLabel)

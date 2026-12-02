@@ -16,7 +16,9 @@ class VideoFramesTest {
 
     @Test
     fun `every frame size is a whole number of chroma blocks`() {
-        for (size in ExportResolution.entries) {
+        // CUSTOM is measured with the numbers the user typed; a choice without
+        // numbers has no dimensions to round.
+        for (size in ExportResolution.entries.filterNot { it.isCustom }) {
             for ((w, h) in listOf(1080 to 2340, 1440 to 3120, 2340 to 1080, 1000 to 1000, 3 to 7)) {
                 val (width, height) = VideoDimensions.forSize(size, w, h)
                 assertEquals("$size at ${w}x$h width", 0, width % VideoDimensions.BLOCK)
@@ -24,6 +26,12 @@ class VideoFramesTest {
                 assertTrue(width > 0 && height > 0)
             }
         }
+    }
+
+    @Test
+    fun `a custom frame size keeps the numbers it was given, on the block grid`() {
+        assertEquals(1000 to 1000, VideoDimensions.forSize(ExportResolution.CUSTOM, 1080, 2340, 1000, 999))
+        assertEquals(16 to 16, VideoDimensions.forSize(ExportResolution.CUSTOM, 1080, 2340, 16, 16))
     }
 
     @Test

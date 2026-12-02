@@ -149,20 +149,6 @@ fun QueueScreen(
                     }
                     Switch(checked = held, onCheckedChange = viewModel::setQueuePaused)
                 }
-                Text(
-                    text = stringResource(R.string.queue_drag_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-                if (jobs.any { it.state == JobState.PAUSED }) {
-                    Text(
-                        text = stringResource(R.string.queue_paused_notice),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
                 HorizontalDivider()
             }
 

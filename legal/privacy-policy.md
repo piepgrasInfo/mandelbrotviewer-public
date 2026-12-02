@@ -16,7 +16,7 @@ you were looking and what colours you liked.
 
 You do not have to take our word for any of this. The app is open-source software
 and its complete source code is published at
-https://github.com/piepgrasInfo/mandelbrotviewer, so every statement in this
+https://github.com/piepgrasInfo/mandelbrotviewer-public, so every statement in this
 policy can be checked against the code itself.
 
 ## 1. Who is responsible

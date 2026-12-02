@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -201,7 +201,7 @@ fun ExportBanner(
 private fun HideButton(onHide: () -> Unit) {
     IconButton(onClick = onHide) {
         Icon(
-            Icons.Filled.Close,
+            Icons.Filled.VisibilityOff,
             contentDescription = stringResource(R.string.banner_hide),
             tint = Color.White.copy(alpha = 0.8f),
         )

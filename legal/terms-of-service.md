@@ -36,7 +36,7 @@ advertising.
 **Mandelbrot Viewer is open-source software** under the **MIT License**. The
 source code, with the full licence text, is at:
 
-https://github.com/piepgrasInfo/mandelbrotviewer
+https://github.com/piepgrasInfo/mandelbrotviewer-public
 
 The app shows the same licence text under About → Licence.
 

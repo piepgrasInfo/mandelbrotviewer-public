@@ -20,6 +20,9 @@ data class AnimationPlan(
     val durationSeconds: Int = DEFAULT_DURATION,
     val fps: Int = DEFAULT_FPS,
     val size: ExportResolution = ExportResolution.FULL_HD,
+    /** The pixels of [ExportResolution.CUSTOM]; zero for every other size. */
+    val customWidth: Int = 0,
+    val customHeight: Int = 0,
     val codec: VideoCodec = VideoCodec.H264,
     val easing: ZoomEasing = ZoomEasing.SMOOTH,
 ) {
@@ -54,13 +57,22 @@ data class AnimationPlan(
         const val DEFAULT_DURATION = 10
         const val DEFAULT_FPS = 30
 
+        /** What a custom length may ask for: a second, to half an hour. */
+        const val MIN_DURATION = 1
+        const val MAX_DURATION = 1800
+
+        /** What a custom frame rate may ask for: film's 24 to twice a screen's refresh. */
+        const val MIN_FPS = 5
+        const val MAX_FPS = 120
+
         /** A two-frame animation is the shortest thing that is still a movement. */
         const val MIN_FRAMES = 2
 
         /**
-         * Half an hour of 60 fps footage is not a thing a phone should be talked into
-         * rendering one Mandelbrot frame at a time; the chips stop well before this.
+         * Half an hour at the fastest frame rate a plan may name. The limit exists
+         * so the frame array in the cost model has a ceiling, not to talk the user
+         * out of a long zoom they asked for by name.
          */
-        const val MAX_FRAMES = 3_600
+        const val MAX_FRAMES = MAX_DURATION * MAX_FPS
     }
 }

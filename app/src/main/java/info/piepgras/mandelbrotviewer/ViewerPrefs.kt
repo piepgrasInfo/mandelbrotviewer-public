@@ -39,6 +39,7 @@ object ViewerPrefs {
     private const val KEY_RATE_ORBIT = "rate_orbit"
     private const val KEY_QUEUE_HELD = "queue_held"
     private const val KEY_STATUS_PANEL = "status_panel"
+    private const val KEY_BENCHMARKED = "benchmarked"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -225,4 +226,19 @@ object ViewerPrefs {
             putString(KEY_RATE_ORBIT, rates.orbitMillisPerUnit.toString())
         }
     }
+
+    /**
+     * Whether this device has been benchmarked — the only state under which the app
+     * will show a projected time. Rates learned from ordinary renders refine the
+     * numbers, but a promise made from a default is a guess wearing a stopwatch,
+     * so the estimate is withheld until the user has asked for the measurement.
+     */
+    fun benchmarked(context: Context): Boolean = try {
+        prefs(context).getBoolean(KEY_BENCHMARKED, false)
+    } catch (e: ClassCastException) {
+        Log.w(TAG, "could not read the benchmark flag, treating it as not run", e)
+        false
+    }
+
+    fun setBenchmarked(context: Context) = prefs(context).edit { putBoolean(KEY_BENCHMARKED, true) }
 }

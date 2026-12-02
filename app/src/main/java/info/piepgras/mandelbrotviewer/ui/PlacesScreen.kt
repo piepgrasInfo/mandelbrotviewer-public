@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -191,7 +190,19 @@ private fun PlaceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PaletteSwatch(bookmark.paletteId)
+        // The place itself, drawn by the same engine as the viewer: a coordinate and
+        // a magnification do not distinguish a spiral from a blank stretch of interior,
+        // and a colour gradient says nothing about either.
+        FractalThumbnail(
+            kind = bookmark.kind,
+            viewport = bookmark.viewport,
+            palette = Palettes.byId(bookmark.paletteId),
+            colorCycle = bookmark.colorCycle,
+            colorOffset = bookmark.colorOffset,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp)),
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(bookmarkLabel(bookmark), style = MaterialTheme.typography.bodyLarge)
             // A saved place carries which fractal it is in, and a Julia set at depth
@@ -219,22 +230,3 @@ private fun PlaceRow(
     }
 }
 
-@Composable
-private fun PaletteSwatch(paletteId: String) {
-    val palette = Palettes.byId(paletteId)
-    androidx.compose.foundation.Canvas(
-        modifier = Modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(8.dp))
-    ) {
-        val steps = 24
-        val stripe = size.height / steps
-        for (i in 0 until steps) {
-            drawRect(
-                color = Color(palette.colorAt(i.toFloat() / steps)),
-                topLeft = androidx.compose.ui.geometry.Offset(0f, i * stripe),
-                size = androidx.compose.ui.geometry.Size(size.width, stripe + 1f),
-            )
-        }
-    }
-}

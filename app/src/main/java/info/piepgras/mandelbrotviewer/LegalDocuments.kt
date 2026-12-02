@@ -19,7 +19,7 @@ const val LICENSE_ASSET = "legal/license.md"
 const val PERMISSIONS_ASSET = "legal/permissions.md"
 
 /** Where the source is published; opened from About, never fetched by the app itself. */
-const val SOURCE_CODE_URL = "https://github.com/piepgrasInfo/mandelbrotviewer"
+const val SOURCE_CODE_URL = "https://github.com/piepgrasInfo/mandelbrotviewer-public"
 
 sealed interface LegalBlock {
     data class Heading1(val text: String) : LegalBlock

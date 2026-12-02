@@ -81,6 +81,9 @@ sealed interface JobSpec {
         override val resolution: ExportResolution = ExportResolution.FULL_HD,
         val codec: VideoCodec = VideoCodec.H264,
         val easing: ZoomEasing = ZoomEasing.SMOOTH,
+        /** The pixels of [ExportResolution.CUSTOM]; zero for every other size. */
+        val customWidth: Int = 0,
+        val customHeight: Int = 0,
         override val juliaRe: String? = null,
         override val juliaIm: String? = null,
         override val appearance: AppearanceSpec = AppearanceSpec(),
@@ -93,6 +96,9 @@ sealed interface JobSpec {
     data class Image(
         val viewport: ViewportSpec,
         override val resolution: ExportResolution = ExportResolution.FULL_HD,
+        /** The pixels of [ExportResolution.CUSTOM]; zero for every other size. */
+        val customWidth: Int = 0,
+        val customHeight: Int = 0,
         override val juliaRe: String? = null,
         override val juliaIm: String? = null,
         override val appearance: AppearanceSpec = AppearanceSpec(),
@@ -125,6 +131,8 @@ sealed interface JobSpec {
                 durationSeconds = plan.durationSeconds,
                 fps = plan.fps,
                 resolution = plan.size,
+                customWidth = plan.customWidth,
+                customHeight = plan.customHeight,
                 codec = plan.codec,
                 easing = plan.easing,
                 juliaRe = julia?.cRe?.toPlainString(),
@@ -142,11 +150,15 @@ sealed interface JobSpec {
             appearance: AppearanceSpec,
             screenWidth: Int,
             screenHeight: Int,
+            customWidth: Int = 0,
+            customHeight: Int = 0,
         ): Image {
             val julia = kind as? FractalKind.Julia
             return Image(
                 viewport = ViewportSpec.of(viewport),
                 resolution = resolution,
+                customWidth = customWidth,
+                customHeight = customHeight,
                 juliaRe = julia?.cRe?.toPlainString(),
                 juliaIm = julia?.cIm?.toPlainString(),
                 appearance = appearance,
@@ -165,6 +177,8 @@ fun JobSpec.Video.toPlan(): AnimationPlan = AnimationPlan(
     durationSeconds = durationSeconds,
     fps = fps,
     size = resolution,
+    customWidth = customWidth,
+    customHeight = customHeight,
     codec = codec,
     easing = easing,
 )

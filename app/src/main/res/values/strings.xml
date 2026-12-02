@@ -4,7 +4,7 @@
     <!-- Viewer -->
     <string name="action_palette">Colours</string>
     <string name="action_bookmarks">Places</string>
-    <string name="action_export">Export image</string>
+    <string name="action_export">Create image</string>
     <string name="action_math">Theory</string>
     <string name="action_about">About</string>
     <string name="action_hide_controls">Hide controls</string>
@@ -12,6 +12,7 @@
     <string name="action_save_place">Save this view</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="export_banner_show">Show</string>
     <string name="banner_hide">Hide</string>
@@ -123,7 +124,6 @@
     <string name="queue_empty">Nothing queued. Export a picture or create a zoom animation and it will appear here.</string>
     <string name="queue_hold">Hold the queue</string>
     <string name="queue_hold_hint">Finishes what is rendering and starts nothing new.</string>
-    <string name="queue_drag_hint">Hold and drag a job to reorder it. The job being rendered sits at the top of the list.</string>
     <string name="queue_retry">Render again</string>
     <string name="queue_remove">Remove</string>
     <string name="queue_clear_finished">Clear finished</string>
@@ -131,7 +131,6 @@
     <string name="queue_show">Show</string>
     <string name="queue_estimated">Estimated %1$s</string>
     <string name="queue_elapsed">%1$s elapsed</string>
-    <string name="queue_paused_notice">Paused jobs keep the app running so the part-written file is not lost.</string>
     <string name="animation_accuracy_close">Took %1$s, about as estimated</string>
     <string name="animation_accuracy_over">Took %1$s, %2$d%% longer than estimated</string>
     <string name="animation_accuracy_under">Took %1$s, %2$d%% quicker than estimated</string>
@@ -155,11 +154,28 @@
 
     <!-- Export -->
     <string name="export_add_to_queue">Add to queue</string>
-    <string name="export_title">Export image</string>
+    <string name="export_title">Create image</string>
     <string name="export_size_screen">Screen size</string>
     <string name="export_size_hd">HD</string>
     <string name="export_size_fullhd">Full HD</string>
     <string name="export_size_uhd">4K</string>
+    <string name="export_size_uhd8k">8K</string>
+    <string name="export_size_uhd16k">16K</string>
+    <string name="export_size_custom">Custom…</string>
+    <string name="export_custom_title">Custom size</string>
+    <string name="export_custom_width">Width</string>
+    <string name="export_custom_height">Height</string>
+    <string name="export_custom_invalid">Enter a size between 16 and 32768 pixels on each side.</string>
+    <string name="export_too_large">This device has not enough memory for that size.</string>
+    <string name="animation_custom_duration">Custom…</string>
+    <string name="animation_custom_duration_title">Length</string>
+    <string name="animation_custom_fps">Custom…</string>
+    <string name="animation_custom_fps_title">Frame rate</string>
+    <string name="animation_custom_invalid_duration">Enter a length between 1 and 1800 seconds.</string>
+    <string name="animation_custom_invalid_fps">Enter a frame rate between 5 and 120 fps.</string>
+    <string name="benchmark_run">Benchmark this device</string>
+    <string name="benchmark_running">Benchmarking…</string>
+    <string name="benchmark_needed">Run the benchmark for a time estimate.</string>
     <string name="export_dimensions">%1$d × %2$d</string>
     <string name="export_size_screen_value">%1$d × %2$d (screen)</string>
     <string name="export_failed">Could not create the image.</string>

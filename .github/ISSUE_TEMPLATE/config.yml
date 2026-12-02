@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security report
-    url: https://github.com/piepgrasInfo/mandelbrotviewer/blob/main/SECURITY.md
+    url: https://github.com/piepgrasInfo/mandelbrotviewer-public/blob/main/SECURITY.md
     about: Please report vulnerabilities privately, not as a public issue.
