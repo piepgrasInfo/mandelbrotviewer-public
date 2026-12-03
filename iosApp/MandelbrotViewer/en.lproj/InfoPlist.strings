@@ -1,0 +1,2 @@
+/* Purpose strings, translated. The English text is also in project.yml (Info.plist). */
+"NSPhotoLibraryAddUsageDescription" = "Lets you save a picture or video you exported to your photo library when you choose Save Image or Save Video. The app can only add to the library; it cannot see your photos.";

@@ -16,6 +16,19 @@ androidxTestRunner = "1.7.0"
 androidxEspresso = "3.7.0"
 serialization = "1.11.0"
 kotlin = "2.4.20"
+# --- Kotlin Multiplatform: the :shared module the Android and iOS apps are built from ---
+# Compose Multiplatform 1.12.2 is the release whose Android artifacts are androidx Compose 1.12.1,
+# exactly what composeBom 2026.09.00 gives the app, so the port leaves Android's Compose unchanged.
+# 1.13.0 would pull androidx Compose 1.13.0, which requires compileSdk 37.1. Move the two together
+# (the pairing Work Time Tracker's and Everyday Hero's ports use).
+composeMultiplatform = "1.12.2"
+# Material 3 has its own version line until 1.13; 1.9.0 ships with Compose Multiplatform 1.12.2
+# and maps to androidx material3 1.4.0 - again what composeBom gives the app.
+composeMaterial3Multiplatform = "1.9.0"
+# JetBrains' multiplatform builds of the androidx lifecycle artifacts.
+lifecycleMultiplatform = "2.11.0"
+# The last published multiplatform icons; the icon set is frozen, it does not move with Compose.
+composeMaterialIcons = "1.7.3"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -42,8 +55,23 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+
+cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
+cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
+cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
+cmp-ui-backhandler = { group = "org.jetbrains.compose.ui", name = "ui-backhandler", version.ref = "composeMultiplatform" }
+cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMaterial3Multiplatform" }
+cmp-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
+cmp-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "composeMaterialIcons" }
+lifecycle-viewmodel-compose-multiplatform = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleMultiplatform" }
+lifecycle-runtime-compose-multiplatform = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleMultiplatform" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlinComposeCompiler" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+android-lint = { id = "com.android.lint", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

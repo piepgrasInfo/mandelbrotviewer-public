@@ -1,7 +1,8 @@
 # Builds and tests every push to main and every pull request.
 #
 # Mirrors the commands in README.md "Building": the unit tests (the engine's
-# included), Android lint, whose error count is kept at zero, and a debug build.
+# included, in the shared module since the iOS port), Android lint (which covers
+# :shared too), whose error count is kept at zero, and a debug build.
 # A release build needs the upload keystore, which is not in this repository, so
 # it is not attempted here. Neither is VideoExportInstrumentedTest, which needs a
 # device: run it by hand after touching the video export.
@@ -45,4 +46,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests, lint and debug build
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain
+        run: ./gradlew :shared:testAndroidHostTest :app:lintDebug :app:assembleDebug --console=plain

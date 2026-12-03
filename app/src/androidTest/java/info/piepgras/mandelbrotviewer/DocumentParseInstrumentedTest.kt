@@ -1,7 +1,7 @@
 package info.piepgras.mandelbrotviewer
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,9 +21,9 @@ class DocumentParseInstrumentedTest {
 
     @Test
     fun bothArticlesParseOnTheDeviceRuntime() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (asset in listOf(MATH_BRIEF_ASSET, MATH_DETAIL_ASSET)) {
-            val text = context.assets.open(asset).bufferedReader().use { it.readText() }
+            // Through Compose resources, the way the document screen reads it.
+            val text = runBlocking { readDocument(asset) }
             val blocks = parseLegalMarkdown(text)
             assertTrue("$asset produced ${blocks.size} blocks", blocks.isNotEmpty())
         }
@@ -31,8 +31,7 @@ class DocumentParseInstrumentedTest {
 
     @Test
     fun theCitationAnchorsSurviveTheDeviceRegexEngine() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val text = context.assets.open(MATH_DETAIL_ASSET).bufferedReader().use { it.readText() }
+        val text = runBlocking { readDocument(MATH_DETAIL_ASSET) }
         val anchors = parseLegalMarkdown(text)
             .filterIsInstance<LegalBlock.Paragraph>()
             .mapNotNull { it.anchor }

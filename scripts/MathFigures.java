@@ -10,7 +10,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 
 /**
- * Renders the figures for app/src/main/assets/math/mathematics.md.
+ * Renders the figures for shared/src/commonMain/composeResources/files/math/mathematics.md.
  *
  * Regenerate after changing anything the figures depict (engine constants, palettes,
  * the worked example in section 6 of the article):
@@ -383,7 +383,7 @@ public class MathFigures {
     }
 
     public static void main(String[] args) throws Exception {
-        File out = new File(args.length > 0 ? args[0] : "app/src/main/assets/math/img");
+        File out = new File(args.length > 0 ? args[0] : "shared/src/commonMain/composeResources/files/math/img");
         if (!out.isDirectory() && !out.mkdirs()) throw new IllegalStateException("cannot create " + out);
         save(overview(), out, "overview.png");
         save(cardioid(), out, "cardioid.png");

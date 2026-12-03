@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The app's privacy manifest. It collects nothing and tracks nothing (App Privacy: Data Not
+  Collected), so the collected-types list is empty. What it does declare are the
+  "required reason" APIs the app and the Kotlin framework it links call, each with the one
+  reason that is true here:
+
+  - UserDefaults (CA92.1): the app's own settings, read and written by the app alone (IosPreferences).
+  - File timestamps (C617.1, DDA9.1): the modification dates of the app's own exports, which sort
+    the Exports screen and are shown on it (FileOps.lastModified).
+  - Disk space (E174.1): whether there is room to keep frames an export renders in the background
+    before an encoder can take them (IosVideoEncoder's spool).
+  - System boot time (35F9.1): elapsed time between events in the app - the Kotlin runtime's
+    monotonic clock, which times frames for the export estimate and drives animations.
+
+  A new API from Apple's list, or a library that brings one, goes in here in the same commit.
+-->
+<plist version="1.0">
+<dict>
+    <key>NSPrivacyTracking</key>
+    <false/>
+    <key>NSPrivacyTrackingDomains</key>
+    <array/>
+    <key>NSPrivacyCollectedDataTypes</key>
+    <array/>
+    <key>NSPrivacyAccessedAPITypes</key>
+    <array>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>CA92.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>C617.1</string>
+                <string>DDA9.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>E174.1</string>
+            </array>
+        </dict>
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array>
+                <string>35F9.1</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

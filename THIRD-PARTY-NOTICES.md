@@ -37,7 +37,7 @@ build.
 The "In depth" mathematics article shows portraits of nine mathematicians. They
 are **not** covered by the MIT License. Each is the work of its photographer and
 is included under its own licence, as below. They are in
-[`app/src/main/assets/math/img/people/`](app/src/main/assets/math/img/people/),
+[`shared/src/commonMain/composeResources/files/math/img/people/`](shared/src/commonMain/composeResources/files/math/img/people/),
 scaled and recompressed to ship inside the app and otherwise unaltered.
 
 - **Pierre Fatou** (`fatou.jpg`). Photographer unknown; public domain.

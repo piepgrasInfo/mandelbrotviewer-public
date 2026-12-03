@@ -1,16 +1,14 @@
 # Mandelbrot Viewer
 
-An Android app for exploring the Mandelbrot set, and the Julia set of any point
-in it. Pinch to zoom far past the point where ordinary floating point gives up,
-colour it how you like, keep the places you find, export a picture, and render
-a zoom between two views as an MP4.
+An app for exploring the Mandelbrot set, and the Julia set of any point in it.
+Pinch to zoom far past the point where ordinary floating point gives up, colour
+it how you like, keep the places you find, export a picture, and render a zoom
+between two views as an MP4.
 
-Everything runs on the phone. The app holds no `INTERNET` permission, so it
-cannot make a network request at all, and it has no account, analytics, ads or
-crash reporting.
+Everything runs on the device. The app makes no network requests at all, and it
+has no account, analytics, ads or crash reporting.
 
 - **Website and legal documents:** https://piepgras.info/apps/mandelbrot-viewer/
-- **Google Play:** 1.0 released to closed testing — https://play.google.com/store/apps/details?id=info.piepgras.mandelbrotviewer
 - **Licence:** [MIT](LICENSE)
 
 | The whole set | Seahorse Valley | A hundred decades down |
@@ -40,19 +38,24 @@ than a programmer, with animated figures drawn by the same engine.
 
 ## Layout
 
-Single Gradle module, `:app`.
+One code base, two apps. `:shared` is a Kotlin Multiplatform module with all the code,
+resources and unit tests, and the UI in Compose Multiplatform; `:app` is the Android
+application around it, and `iosApp/` the iPhone and iPad application (a SwiftUI shell
+generated with XcodeGen from `iosApp/project.yml`). Platform code lives in `androidMain`
+and `iosMain`, behind small interfaces the shared code defines.
 
 | Package | What it is |
 | --- | --- |
 | `fractal/` | The engine: viewport, iteration kernels (direct and perturbed), reference orbits, the zoom path for animations, the progressive multi-core renderer, palettes. Plain Kotlin with **no Android imports**, so it is tested on the JVM in seconds. |
-| top level | The viewer, places, exports and the export queue: one queue at process scope under a foreground service, pictures and videos alike, with pause, reorder and resume. The video encoder is MediaCodec into an MP4 muxer: H.264 everywhere, and H.265 and AV1 where the device has an encoder. |
-| `ui/` | Jetpack Compose screens, including the Markdown reader for the legal texts and the two mathematics articles. |
+| top level | The viewer, places, exports and the export queue: one queue at process scope, pictures and videos alike, with pause, reorder and resume. The render loops are shared; each platform writes the files. On Android the queue runs under a foreground service and the video encoder is MediaCodec into an MP4 muxer (H.264 everywhere, H.265 and AV1 where the device has an encoder). On iOS it is AVAssetWriter with VideoToolbox (H.264 and H.265), writing in segments so that leaving the app never breaks an open file, and the queue carries on in the background on iOS 26 and later. |
+| `ui/` | Compose screens, including the Markdown reader for the legal texts and the two mathematics articles. |
 | `legal/` | The in-app Permissions screen's catalogue, held to the manifest by a test. |
 
 `legal/` at the repository root holds the privacy policy, terms of service and
-permissions explanation as Markdown. `python3 scripts/render_legal_docs.py`
-renders them to HTML and copies them, with this repository's `LICENSE` and
-`THIRD-PARTY-NOTICES.md`, into the app's assets.
+permissions explanation as Markdown - the Android app's, and in `legal/ios/` the
+iPhone app's own set. `python3 scripts/render_legal_docs.py` renders them to HTML and
+copies each set, with this repository's `LICENSE` and `THIRD-PARTY-NOTICES.md`, into
+the app that ships it.
 
 ## Building
 
@@ -66,7 +69,7 @@ sdk.dir=/path/to/Android/Sdk
 
 ```bash
 ./gradlew :app:compileDebugKotlin     # compile
-./gradlew :app:testDebugUnitTest      # unit tests, engine included
+./gradlew :shared:testAndroidHostTest # unit tests, engine included
 ./gradlew :app:lintDebug              # Android lint, kept at zero errors
 ./gradlew :app:assembleDebug          # build the debug APK
 ```
@@ -91,6 +94,19 @@ video export:
 Note that `connectedDebugAndroidTest` compiles the instrumented tests and the
 four commands above do not.
 
+### The iPhone and iPad app
+
+Needs macOS with Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The
+Xcode project is generated, never committed:
+
+```bash
+./gradlew :shared:iosSimulatorArm64Test   # the shared tests on the iOS Simulator
+cd iosApp && xcodegen generate             # then build the MandelbrotViewer scheme
+```
+
+Xcode's build runs Gradle for the Kotlin framework itself. `.github/workflows/ios.yml`
+does all of this on GitHub's macOS runners, including a UI walk through every screen.
+
 ### Checking the engine
 
 The direct kernel cannot referee the perturbed one, because it is what
@@ -99,7 +115,7 @@ which iterates in `BigDecimal` and is correct at any depth. To look at what the
 renderer actually produces:
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests '*RenderSamplesTest*' -Pmandelbrot.samples=true
+./gradlew :shared:testAndroidHostTest --tests '*RenderSamplesTest*' -Pmandelbrot.samples=true
 # PNGs land in app/build/render-samples/
 ```
 
@@ -119,7 +135,7 @@ builds on and their own licences.
 ### Photographs
 
 The nine portraits of mathematicians in
-`app/src/main/assets/math/img/people/` are **not** MIT-licensed. One is in the
+`shared/src/commonMain/composeResources/files/math/img/people/` are **not** MIT-licensed. One is in the
 public domain and eight are CC BY-SA, each credited in the app where it appears.
 A fork that keeps them must keep the credits. A fork that would rather not can
 delete them. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the

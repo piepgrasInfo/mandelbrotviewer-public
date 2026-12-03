@@ -1,0 +1,130 @@
+# XcodeGen spec for the iOS app. The .xcodeproj is generated from this file on every CI run
+# (brew install xcodegen; xcodegen generate) and never committed - there is no Mac to keep a
+# hand-edited project file in sync. Info.plist and entitlements files are generated from it too.
+#
+# Bundle IDs, the App Group and the minimum iOS version are fixed by the Apple account set-up
+# (APPLE_PORT_CHECKLIST, sections 3 and 4) - change them there first.
+name: MandelbrotViewer
+
+options:
+  bundleIdPrefix: info.piepgras
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # The App Store version. The build number is the CI run number, set by fastlane's beta lane.
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Signing is decided per run: simulator builds pass CODE_SIGNING_ALLOWED=NO, the beta lane
+    # switches Release to the match profiles (fastlane/Fastfile).
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  MandelbrotViewer:
+    type: application
+    platform: iOS
+    sources:
+      - path: MandelbrotViewer
+    preBuildScripts:
+      # Builds the Kotlin framework (and copies the Compose resources into the app bundle) for
+      # exactly the configuration, SDK and architecture Xcode is building.
+      - name: Compile Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "YES" = "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" ]; then
+            echo "Skipping the Gradle build: OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is YES"
+            exit 0
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode --console=plain
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: info.piepgras.mandelbrotviewer
+        # Must be set per target: XcodeGen's iOS preset puts TARGETED_DEVICE_FAMILY '1,2' on every
+        # target, which overrides a project-level value. An iPhone-only app built that way is
+        # refused at upload as an iPad app (ITMS-90474, iPad multitasking needs all orientations).
+        TARGETED_DEVICE_FAMILY: "1,2"
+        PRODUCT_NAME: MandelbrotViewer
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]
+    info:
+      path: MandelbrotViewer/Info.plist
+      properties:
+        CFBundleDisplayName: "Mandelbrot Viewer"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        # The app's languages. With more than one, iOS offers a per-app language under
+        # Settings > Apps, which is where an in-app language picker goes on iOS.
+        CFBundleLocalizations: [en, de, ru]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # iPhone and iPad (the interview of 2026-12-02): an iPad app that takes part in
+        # multitasking must support all four orientations, or the upload is refused (ITMS-90474).
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Compose Multiplatform renders at up to 120 Hz only with this; it refuses to start without it.
+        CADisableMinimumFrameDurationOnPhone: true
+        # Export compliance: only HTTPS through Apple's own frameworks, no encryption of the app's own.
+        ITSAppUsesNonExemptEncryption: false
+        # One purpose string (NS...UsageDescription) per protected resource the app asks for goes
+        # here, worded as the Permissions document words it - and none for what it does not use.
+        # Add-only access to Photos: the share sheet's Save Image / Save Video needs it, and an app
+        # without it is ended by the system the moment the user picks either. Translated in
+        # <lang>.lproj/InfoPlist.strings.
+        NSPhotoLibraryAddUsageDescription: "Lets you save a picture or video you exported to your photo library when you choose Save Image or Save Video. The app can only add to the library; it cannot see your photos."
+        # The exports are in Documents/Exports, and these two show that folder in the Files app
+        # ("On My iPhone > Mandelbrot Viewer"), as Android's exports are reachable from its file
+        # manager. Nothing else is kept in Documents.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # iOS 26's continued-processing task, which keeps an export running in the background
+        # (ContinuedExportHost.swift). One fresh identifier per submission under this wildcard; no
+        # UIBackgroundModes entry is needed for it.
+        BGTaskSchedulerPermittedIdentifiers:
+          - "$(PRODUCT_BUNDLE_IDENTIFIER).export.*"
+
+  MandelbrotViewerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MandelbrotViewerUITests
+    dependencies:
+      - target: MandelbrotViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: info.piepgras.mandelbrotviewer.uitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        TEST_TARGET_NAME: MandelbrotViewer
+
+schemes:
+  MandelbrotViewer:
+    build:
+      targets:
+        MandelbrotViewer: all
+        MandelbrotViewerUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      captureScreenshotsAutomatically: true
+      deleteScreenshotsWhenEachTestSucceeds: false
+      targets:
+        - MandelbrotViewerUITests
+    archive:
+      config: Release

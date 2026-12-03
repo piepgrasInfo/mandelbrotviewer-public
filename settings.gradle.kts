@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Mandelbrotviewer"
 include(":app")
+include(":shared")

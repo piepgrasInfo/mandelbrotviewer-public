@@ -28,7 +28,7 @@ shows it if its licence asks for one.
 ## Getting set up
 
 ```bash
-./gradlew :app:testDebugUnitTest    # unit tests, the engine included - run after any change
+./gradlew :shared:testAndroidHostTest # unit tests, the engine included - run after any change
 ./gradlew :app:lintDebug            # Android lint
 ./gradlew :app:assembleDebug        # build the APK
 ```

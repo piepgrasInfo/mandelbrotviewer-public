@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android resolves outside the Compose UI: the manifest's label, the export
+     notification and its channel. Every string the UI shows is a Compose resource in
+     shared/src/commonMain/composeResources; AndroidStringsTest holds these to those. -->
+<resources>
+    <string name="app_name">Mandelbrot Viewer</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="job_kind_video">Zoom animation</string>
+    <string name="job_kind_image">Picture</string>
+    <string name="queue_state_queued">Waiting</string>
+    <string name="animation_preparing_percent">Reference orbit %1$d%%</string>
+    <string name="animation_rendering">Frame %1$d of %2$d</string>
+    <string name="animation_done">The video is ready, and kept under Exports.</string>
+    <string name="animation_failed">Could not create the video.</string>
+    <string name="time_left_under_minute">less than a minute left</string>
+    <string name="time_left_minutes">about %1$d min left</string>
+    <string name="time_left_hours">about %1$d h %2$d min left</string>
+    <string name="video_channel_name">Video export</string>
+    <string name="video_channel_description">Progress of a video being created</string>
+    <string name="export_size_screen">Screen size</string>
+    <string name="export_dimensions">%1$d × %2$d</string>
+</resources>

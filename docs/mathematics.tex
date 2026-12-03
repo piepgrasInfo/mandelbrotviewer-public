@@ -1,6 +1,6 @@
 % The mathematics of the Mandelbrot set -- the LaTeX face of the in-app article.
 %
-% The in-app version (app/src/main/assets/math/mathematics.md) is constrained to
+% The in-app version (shared/src/commonMain/composeResources/files/math/mathematics.md) is constrained to
 % what parseLegalMarkdown renders; this file carries the same text with real
 % typeset mathematics. The two are kept in step by hand: sections, figures and
 % the worked example must agree, and MathArticlesTest parses the shipped asset.
@@ -62,7 +62,7 @@ Grand Prix. Full citations: Fatou~\cite{Fatou}, Julia~\cite{Julia}.}.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../app/src/main/assets/math/img/overview.png}
+\includegraphics[width=\linewidth]{../shared/src/commonMain/composeResources/files/math/img/overview.png}
 \caption{The Mandelbrot set at the app's home view: centre $-0.6 + 0i$, span $3.2$, the Ember
 palette at colour density 32, 256 iterations --- rendered with the same arithmetic the app
 uses. Everything that follows is about what the black region is and where the colours come
@@ -185,7 +185,7 @@ most pixels are interior, and without the test each would cost the full budget o
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../app/src/main/assets/math/img/cardioid.png}
+\includegraphics[width=\linewidth]{../shared/src/commonMain/composeResources/files/math/img/cardioid.png}
 \caption{The two interior tests drawn over the set: the main cardioid (the curve
 $c = \tfrac{1}{2}e^{i\theta} - \tfrac{1}{4}e^{2i\theta}$) and the period-2 bulb (the disc of
 radius $1/4$ centred on $-1$). Together they are most of the black.}
@@ -215,7 +215,7 @@ The fix is to compute a fractional escape value, and its justification is potent
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../app/src/main/assets/math/img/bands.png}
+\includegraphics[width=\linewidth]{../shared/src/commonMain/composeResources/files/math/img/bands.png}
 \caption{The same view of Seahorse Valley twice: on the left, the plain integer escape count as
 the palette position (colour density 8, to make the bands chunky); on the right, the smooth
 escape value. Every pixel of a stripe on the left is exactly one colour; on the right the
@@ -231,7 +231,7 @@ tower of squarings:
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.9\linewidth]{../app/src/main/assets/math/img/growth.png}
+\includegraphics[width=0.9\linewidth]{../shared/src/commonMain/composeResources/files/math/img/growth.png}
 \caption{$\log_2$ of the orbit's modulus against the iteration, for the worked example of
 section~\ref{sec:worked}. The dotted line is $|z| = 2$: the point of no return. After it, the
 curve is nearly a straightening tower --- each step multiplies $\log|z_n|$ by two.}
@@ -246,7 +246,7 @@ exists outside the set and is exactly the Green's function of $M$; its level cur
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../app/src/main/assets/math/img/seahorse.png}
+\includegraphics[width=\linewidth]{../shared/src/commonMain/composeResources/files/math/img/seahorse.png}
 \caption{Escape-time bands around the boundary of the set, at Seahorse Valley (centre
 $-0.75 + 0.1i$, span $0.09$): each band is one level curve of the potential --- an
 equipotential, not an arbitrary stripe.}
@@ -325,7 +325,7 @@ $n = 11$ on, the modulus squares almost exactly: $6.58 \to 43.74 \to 1914.77 \to
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../app/src/main/assets/math/img/orbit.png}
+\includegraphics[width=\linewidth]{../shared/src/commonMain/composeResources/files/math/img/orbit.png}
 \caption{The orbit itself, in the plane: it wanders inside the dashed circle $|z| = 2$ for eight
 steps, crosses it at $z_9$ (the point of no return), and leaves the frame on its way to
 infinity. The dots are the orbit; the blue dot is the parameter $c$; the orbit starts at
@@ -413,14 +413,14 @@ screens of this app two views of one object is due to Douady and Hubbard~\cite{D
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.82\linewidth]{../app/src/main/assets/math/img/rabbit.png}
+\includegraphics[width=0.82\linewidth]{../shared/src/commonMain/composeResources/files/math/img/rabbit.png}
 \caption{The Douady rabbit --- the Julia set of $c = -0.123 + 0.745i$, a parameter inside the
 set. One connected piece.}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.82\linewidth]{../app/src/main/assets/math/img/dust.png}
+\includegraphics[width=0.82\linewidth]{../shared/src/commonMain/composeResources/files/math/img/dust.png}
 \caption{The app's ``Galaxy'' preset --- the Julia set of $c = 0.285 + 0.01i$, a parameter
 outside the set. The same rule, applied to the same starting values, leaves dust.}
 \end{figure}

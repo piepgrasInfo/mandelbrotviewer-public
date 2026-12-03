@@ -1,0 +1,441 @@
+# The iOS app, built and tested without a Mac: GitHub's macOS runner links the Kotlin framework,
+# runs the shared Kotlin tests on the Simulator, generates the Xcode project, and walks the app
+# with the XCUITest smoke flow. Debugging is reading what it leaves behind: the artifact
+# "ios-results-<run>" holds the screenshots (one per step), the accessibility trees, a video of the
+# UI test, the Simulator log, the xcodebuild log and the .xcresult bundle.
+#
+# On a manual run with "testflight" ticked, or on an ios-v* tag, a second job builds the App Store
+# version and uploads it to TestFlight (fastlane ios beta), signed with the match assets from
+# piepgrasInfo/apple-certificates - the same five secrets as ios-signing.yml - and keeps the build's
+# dSYM as the artifact "dsym-<run>": a crash report carries raw addresses, and that dSYM
+# (build number = run number) is what turns them back into functions and lines.
+#
+# On a manual run with "screenshots" ticked, the job "screenshots" photographs the App Store
+# screenshots instead (StoreScreenshots.swift) and returns them as the artifact
+# "store-screenshots-<run>"; the test job is skipped then.
+#
+# Manual runs: the "Run workflow" button appears only once this file is on the default branch
+# (master). Until then, from a machine with gh: gh workflow run ios.yml -R piepgrasInfo/mandelbrotviewer
+# --ref ios/port -f testflight=true
+#
+# Never on an ordinary push: macOS minutes come out of the account-wide allowance (about 20-40
+# minutes per run). Runs on ios/** branches, manual dispatch, ios-v* tags, and pull requests
+# labelled "ios".
+name: iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Also build for the App Store and upload to TestFlight"
+        type: boolean
+        default: false
+      screenshots:
+        description: "Photograph the App Store screenshots (and skip the tests)"
+        type: boolean
+        default: false
+      shot_devices:
+        description: "Screenshots: which devices (iphone-6.9 iphone-6.3 ipad-13)"
+        type: string
+        default: "iphone-6.9 iphone-6.3 ipad-13"
+      shot_languages:
+        description: "Screenshots: which languages (en de ru)"
+        type: string
+        default: "en de ru"
+  push:
+    branches: ["ios/**"]
+    tags: ["ios-v*"]
+    # Notes and the port checklist change with every ticked step; none of them is worth 30 macOS
+    # minutes. (GitHub does not apply path filters to tag pushes, so ios-v* tags always run.)
+    paths-ignore: ["**/*.md", "APPLE_PORT_*", "APPLE_*.pdf", "APPLE_*.html"]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push supersedes an older test run, but must never cancel a TestFlight upload halfway:
+  # a manual run with "testflight" gets a group of its own.
+  group: ios-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && (inputs.testflight && 'testflight' || inputs.screenshots && 'screenshots') || 'ci' }}
+  cancel-in-progress: true
+
+env:
+  # Pinned rather than whatever the image calls default, on the xcode-27 image (runs-on below):
+  # from April 2027 App Store uploads must be built with the iOS 27 SDK, and App Store Connect
+  # warned about build 10, built with Xcode 26.6 / iOS 26.5 SDK (ITMS-90725, 2026-12-03).
+  XCODE_APP: /Applications/Xcode_27.2.app
+  # The Simulator the Kotlin tests and the UI smoke walk run on, on a pinned runtime that ships
+  # with XCODE_APP. Check the image's list first: the "Pick the Simulator" step prints the runtimes
+  # it has.
+  IOS_SIMULATOR: iPhone 17
+  IOS_RUNTIME: iOS-27-2
+
+jobs:
+  test:
+    if: (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios')) && !(github.event_name == 'workflow_dispatch' && inputs.screenshots && !inputs.testflight)
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP is not on this runner image. Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Pick the Simulator
+        run: |
+          xcodebuild -version
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, os, sys
+          name = os.environ["IOS_SIMULATOR"]
+          wanted = "com.apple.CoreSimulator.SimRuntime." + os.environ["IOS_RUNTIME"]
+          devices = json.load(sys.stdin)["devices"]
+          for device in devices.get(wanted, []):
+              if device["name"] == name:
+                  print(device["udid"])
+                  sys.exit(0)
+          sys.exit("no available Simulator named %s on %s; runtimes on this image: %s"
+                   % (name, wanted, ", ".join(sorted(r for r in devices if ".iOS-" in r))))
+          ')
+          echo "Using $IOS_SIMULATOR on $IOS_RUNTIME ($udid)"
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # v5, not v6: v6's caching is a proprietary component whose Terms of Use (gradle.com/legal/terms-of-use)
+      # are accepted by using it - an owner decision. v5 is MIT-licensed and already runs on Node 24.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Shared Kotlin tests on the iOS Simulator
+        run: IOS_SIMULATOR="$SIMULATOR_UDID" ./gradlew :shared:iosSimulatorArm64Test --console=plain
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      - name: Boot the Simulator and start recording
+        run: |
+          mkdir -p build/ios/screenshots
+          xcrun simctl boot "$SIMULATOR_UDID" || true
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          nohup xcrun simctl io "$SIMULATOR_UDID" recordVideo --codec=h264 --force build/ios/ui-test.mov > build/ios/recordvideo.log 2>&1 &
+          echo $! > build/ios/recordvideo.pid
+
+      - name: Build and run the UI smoke test
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCREENSHOT_DIR="$PWD/build/ios/screenshots" xcodebuild \
+            -project iosApp/MandelbrotViewer.xcodeproj \
+            -scheme MandelbrotViewer \
+            -destination "id=$SIMULATOR_UDID" \
+            -resultBundlePath build/ios/MandelbrotViewer.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            test 2>&1 | tee build/ios/xcodebuild.log
+
+      - name: Stop recording and collect logs
+        if: always()
+        run: |
+          if [ -f build/ios/recordvideo.pid ]; then kill -INT "$(cat build/ios/recordvideo.pid)" || true; sleep 3; fi
+          xcrun simctl spawn "$SIMULATOR_UDID" log show --last 60m --style compact \
+            --predicate 'process BEGINSWITH "MandelbrotViewer"' \
+            > build/ios/simulator.log 2>&1 || true
+          if [ -d build/ios/MandelbrotViewer.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/ios/MandelbrotViewer.xcresult \
+              --output-path build/ios/attachments > /dev/null 2>&1 || true
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-results-${{ github.run_number }}
+          path: |
+            build/ios
+            shared/build/reports/tests/iosSimulatorArm64Test
+            shared/build/test-results/iosSimulatorArm64Test
+          if-no-files-found: warn
+          retention-days: 14
+
+  testflight:
+    needs: test
+    if: (github.event_name == 'workflow_dispatch' && inputs.testflight) || startsWith(github.ref, 'refs/tags/ios-v')
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: All five secrets are set
+        run: |
+          missing=""
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 MATCH_PASSWORD MATCH_GIT_PRIVATE_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::missing repository secret(s):$missing"
+            exit 1
+          fi
+
+      - name: Select Xcode
+        run: |
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP is not on this runner image. Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # v5, not v6: v6's caching is a proprietary component whose Terms of Use (gradle.com/legal/terms-of-use)
+      # are accepted by using it - an owner decision. v5 is MIT-licensed and already runs on Node 24.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      # The optimized (Release) Kotlin/Native link of the Shared framework for iosArm64 needs more
+      # than the project's 2 GB daemon heap (gradle.properties, sized for the Linux builds): the
+      # first TestFlight run died with "Java heap space" inside Xcode's pre-build script. The
+      # user-level gradle.properties overrides the project's, on this runner only (7 GB RAM).
+      - name: Give the Gradle daemon more memory
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+
+      # The optimized Kotlin/Native link is the memory peak of the whole build. Run it here, on
+      # its own, instead of inside Xcode's archive where it competes with Swift compilation for the
+      # runner's 7 GB. Xcode's pre-build script (embedAndSignAppleFrameworkForXcode) then finds
+      # linkReleaseFrameworkIosArm64 up to date and only copies the framework and resources.
+      - name: Build the Kotlin framework (Release, device)
+        run: ./gradlew :shared:linkReleaseFrameworkIosArm64 --console=plain
+
+      # match clones the certificates repository over ssh; this is GitHub's published Ed25519 key.
+      - name: Pin GitHub's SSH host key
+        run: |
+          mkdir -p ~/.ssh
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+
+      - name: Build and upload to TestFlight
+        run: fastlane ios beta
+
+      # The debug symbols of exactly this build (build number = this run number): needed to read
+      # any crash report from it. 90 days is the repository default; a private repository can keep
+      # artifacts for up to 400 days (Settings > Actions > General, which also caps retention-days
+      # here). Either way, copy the dSYM of a build that goes to the App Store somewhere permanent.
+      - name: Keep the dSYM
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dsym-${{ github.run_number }}
+          path: build/ios/release/*.dSYM.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testflight-${{ github.run_number }}
+          path: |
+            build/ios/release/*.log
+            ~/Library/Logs/gym
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The App Store screenshots (iosApp/MandelbrotViewerUITests/StoreScreenshots.swift): the same
+  # screens in English, German and Russian on a 6.9-inch iPhone, a 6.3-inch iPhone and a 13-inch
+  # iPad - the sizes App Store Connect scales down to every smaller device. Manual runs with
+  # "screenshots" ticked only. The PNGs come back
+  # as the artifact "store-screenshots-<run>"; they are looked at, flattened (no alpha channel) and
+  # committed under fastlane/screenshots/<language>/, from where ios-listing.yml uploads them.
+  #
+  # On macos-26 with Xcode 26.6, not on the xcode-27 image the builds use: two dispatches of this
+  # job waited 15 minutes for an xcode-27 runner and were cancelled ("not acquired by Runner",
+  # runs 47138452087 and 47143228226, 2026-12-03). Screenshots need no particular SDK.
+  screenshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.screenshots
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      XCODE_APP: /Applications/Xcode_26.6.app
+      IOS_RUNTIME: iOS-26-5
+      SHOT_DEVICES: ${{ inputs.shot_devices }}
+      SHOT_LANGUAGES: ${{ inputs.shot_languages }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP is not on this runner image. Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      - name: Create the three Simulators
+        run: |
+          mkdir -p build/shots
+          python3 - <<'EOF'
+          import json, os, plistlib, subprocess, sys
+          runtime_id = "com.apple.CoreSimulator.SimRuntime." + os.environ["IOS_RUNTIME"]
+          # Folder name, then models with the screen size App Store Connect wants for it, preferred
+          # first. The device type profiles on the xcode-27 image carry no screen size to choose by
+          # (no mainScreenWidth), so the models are named; "Check the sizes" holds every PNG to the
+          # size written here, so a model whose screen changed fails there rather than uploading.
+          wanted = [
+              ("iphone-6.9", ["iPhone 17 Pro Max", "iPhone 16 Pro Max"], (1320, 2868)),
+              ("iphone-6.3", ["iPhone 17", "iPhone 17 Pro", "iPhone 16 Pro"], (1206, 2622)),
+              ("ipad-13", ["iPad Pro 13-inch (M5)", "iPad Pro 13-inch (M4)"], (2064, 2752)),
+          ]
+          runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"]))["runtimes"]
+          runtime = next((r for r in runtimes if r["identifier"] == runtime_id and r.get("isAvailable")), None)
+          if runtime is None:
+              sys.exit("runtime %s not available; have: %s" % (runtime_id, ", ".join(r["identifier"] for r in runtimes)))
+          types = {t["name"]: t["identifier"] for t in runtime.get("supportedDeviceTypes", [])}
+          only = os.environ.get("SHOT_DEVICES", "").split()
+          wanted = [w for w in wanted if not only or w[0] in only]
+          with open("build/shots/devices.txt", "w") as out:
+              for folder, names, size in wanted:
+                  name = next((n for n in names if n in types), None)
+                  if name is None:
+                      sys.exit("none of %s on %s; it supports: %s" % (names, runtime_id, ", ".join(sorted(types))))
+                  udid = subprocess.check_output(["xcrun", "simctl", "create", "Store " + folder, types[name], runtime_id], text=True).strip()
+                  print("%s: %s, expected %dx%d -> %s" % (folder, name, size[0], size[1], udid))
+                  out.write("%s %s %d %d\n" % (folder, udid, size[0], size[1]))
+          EOF
+          cat build/shots/devices.txt
+
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          first=$(head -1 build/shots/devices.txt | cut -d' ' -f2)
+          xcodebuild -project iosApp/MandelbrotViewer.xcodeproj -scheme MandelbrotViewer \
+            -destination "id=$first" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO \
+            build-for-testing 2>&1 | tee build/shots/build.log | tail -n 30
+
+      # One fresh install per device and language: every walk starts from the default view with
+      # nothing saved. The status bar shows the same time, signal and full battery everywhere.
+      - name: Photograph
+        run: |
+          status=0
+          # fd 3, not stdin: simctl and xcodebuild inside the loop would swallow the device list.
+          while read -r folder udid width height <&3; do
+            xcrun simctl boot "$udid" || true
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active \
+              --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+            for lang in ${SHOT_LANGUAGES:-en de ru}; do
+              echo "::group::$folder $lang"
+              xcrun simctl uninstall "$udid" info.piepgras.mandelbrotviewer || true
+              TEST_RUNNER_SHOTS_LANG="$lang" TEST_RUNNER_SHOTS_DIR="$PWD/build/shots/$lang/$folder" \
+                xcodebuild test-without-building -project iosApp/MandelbrotViewer.xcodeproj \
+                -scheme MandelbrotViewer -destination "id=$udid" -derivedDataPath build/dd \
+                -only-testing:MandelbrotViewerUITests/StoreScreenshots \
+                -resultBundlePath "build/shots/results/$folder-$lang.xcresult" \
+                > "build/shots/test-$folder-$lang.log" 2>&1 || status=1
+              tail -n 25 "build/shots/test-$folder-$lang.log"
+              echo "::endgroup::"
+            done
+            xcrun simctl shutdown "$udid" || true
+          done 3< build/shots/devices.txt
+          exit $status
+
+      - name: Check the sizes
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import glob, os, struct, sys
+          expected = {}
+          for line in open("build/shots/devices.txt"):
+              folder, _, w, h = line.split()
+              expected[folder] = (int(w), int(h))
+          bad = 0
+          for path in sorted(glob.glob("build/shots/*/*/*.png")):
+              folder = path.split(os.sep)[-2]
+              with open(path, "rb") as f:
+                  head = f.read(26)
+              w, h = struct.unpack(">II", head[16:24])
+              colour = head[25]
+              ok = (w, h) == expected.get(folder)
+              bad += not ok
+              print("%s %s %dx%d colour-type %d" % ("ok " if ok else "BAD", path, w, h, colour))
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-${{ github.run_number }}
+          path: |
+            build/shots
+            !build/shots/results
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload the result bundles
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-results-${{ github.run_number }}
+          path: build/shots/results
+          if-no-files-found: ignore
+          retention-days: 7

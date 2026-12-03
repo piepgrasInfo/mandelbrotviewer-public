@@ -1,0 +1,2 @@
+/* Purpose strings, translated. The English text is also in project.yml (Info.plist). */
+"NSPhotoLibraryAddUsageDescription" = "Позволяет сохранить экспортированное изображение или видео в медиатеку, когда вы выбираете «Сохранить изображение» или «Сохранить видео». Приложение может только добавлять в медиатеку; ваши фото оно не видит.";

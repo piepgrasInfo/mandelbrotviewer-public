@@ -65,7 +65,7 @@ class VideoExportInstrumentedTest {
             val encoder = VideoEncoder(width, height, fps, codec, choice(codec, width, height), target)
             try {
                 repeat(frames) { encoder.encode(splitFrame(width, height)) }
-                encoder.finish()
+                encoder.finishStream()
             } finally {
                 encoder.release()
             }
@@ -108,7 +108,7 @@ class VideoExportInstrumentedTest {
             val encoder = VideoEncoder(width, height, 10, codec, choice(codec, width, height), target)
             try {
                 repeat(10) { encoder.encode(splitFrame(width, height)) }
-                encoder.finish()
+                encoder.finishStream()
             } finally {
                 encoder.release()
             }
@@ -163,10 +163,12 @@ class VideoExportInstrumentedTest {
             val line = encoder.sizes.joinToString(" · ") { size ->
                 "${size.width}x${size.height}=${size.support}" + (size.frameRates?.let { " ${it.lower}-${it.upper}fps" } ?: "")
             }
+            // Android's encoders always declare their limits; only the iPhone's report leaves them out.
+            val limits = encoder.limits ?: error("${encoder.name} declared no limits")
             Log.i(TAG, "${encoder.codec.label} ${encoder.name} hw=${encoder.hardware} " +
-                "${encoder.widths.lower}x${encoder.heights.lower}..${encoder.widths.upper}x${encoder.heights.upper} " +
-                "align ${encoder.widthAlignment}x${encoder.heightAlignment} " +
-                "bitrate ${encoder.bitRates.lower}-${encoder.bitRates.upper}: $line")
+                "${limits.widths.lower}x${limits.heights.lower}..${limits.widths.upper}x${limits.heights.upper} " +
+                "align ${limits.widthAlignment}x${limits.heightAlignment} " +
+                "bitrate ${limits.bitRates.lower}-${limits.bitRates.upper}: $line")
         }
     }
 
@@ -223,7 +225,7 @@ class VideoExportInstrumentedTest {
         val encoder = VideoEncoder(1920, 1080, 10, codec, choice(codec, 1920, 1080), target)
         try {
             repeat(3) { encoder.encode(splitFrame(1920, 1080)) }
-            encoder.finish()
+            encoder.finishStream()
         } finally {
             encoder.release()
         }
@@ -254,7 +256,7 @@ class VideoExportInstrumentedTest {
         )
         try {
             repeat(10) { encoder.encode(splitFrame(portraitWidth, portraitHeight)) }
-            encoder.finish()
+            encoder.finishStream()
         } finally {
             encoder.release()
         }
@@ -295,8 +297,8 @@ class VideoExportInstrumentedTest {
             size = ExportResolution.HD,
         )
         val progress = mutableListOf<Int>()
-        val file = runBlocking {
-            VideoExporter(store).export(
+        val file = File(runBlocking {
+            androidVideoExporter(store).export(
                 plan = plan,
                 aspectWidth = 1080,
                 aspectHeight = 2400,
@@ -308,7 +310,7 @@ class VideoExportInstrumentedTest {
                 rates = RenderRates.DEFAULT,
                 onProgress = { progress += it.framesDone },
             )
-        }
+        })
 
         assertTrue("no file was written", file.length() > 1_000)
         assertEquals("progress should reach every frame", plan.frameCount, progress.last())
@@ -348,7 +350,7 @@ class VideoExportInstrumentedTest {
 
         val startedAt = System.currentTimeMillis()
         val export = async(Dispatchers.Default) {
-            VideoExporter(store).export(
+            androidVideoExporter(store).export(
                 plan = plan,
                 aspectWidth = 1080,
                 aspectHeight = 2400,
@@ -385,7 +387,7 @@ class VideoExportInstrumentedTest {
         assertTrue("it must still be an export, not a finished one", export.isActive)
 
         pause.resume()
-        val file = withTimeout(PATIENCE) { export.await() }
+        val file = File(withTimeout(PATIENCE) { export.await() })
         val wallClock = System.currentTimeMillis() - startedAt
 
         val finished = latest.value ?: error("the export reported nothing")
