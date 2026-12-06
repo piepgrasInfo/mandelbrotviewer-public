@@ -1,35 +1,29 @@
-# The iOS app, built and tested without a Mac: GitHub's macOS runner links the Kotlin framework,
-# runs the shared Kotlin tests on the Simulator, generates the Xcode project, and walks the app
-# with the XCUITest smoke flow. Debugging is reading what it leaves behind: the artifact
-# "ios-results-<run>" holds the screenshots (one per step), the accessibility trees, a video of the
-# UI test, the Simulator log, the xcodebuild log and the .xcresult bundle.
+# The iOS app on the Simulator - the one iOS job that still runs on GitHub. Building for the
+# device, signing, TestFlight and the upload of the store screenshots run on the build Mac
+# (ci/ios.sh, started by mac_ci.py of the app-port-apple skill) and cost nothing. A run here costs
+# 20-40 macOS minutes of the account-wide allowance, so it starts BY HAND ONLY - no push, no tag,
+# no pull request - and only after "ci/ios.sh build" is green on the Mac for the same commit.
 #
-# On a manual run with "testflight" ticked, or on an ios-v* tag, a second job builds the App Store
-# version and uploads it to TestFlight (fastlane ios beta), signed with the match assets from
-# piepgrasInfo/apple-certificates - the same five secrets as ios-signing.yml - and keeps the build's
-# dSYM as the artifact "dsym-<run>": a crash report carries raw addresses, and that dSYM
-# (build number = run number) is what turns them back into functions and lines.
+# The test job links the Kotlin framework, runs the shared Kotlin tests on the Simulator, generates
+# the Xcode project and walks the app with the XCUITest smoke flow. Debugging is reading what it
+# leaves behind: the artifact "ios-results-<run>" holds the screenshots (one per step), the
+# accessibility trees, a video of the UI test, the Simulator log, the xcodebuild log and the
+# .xcresult bundle.
 #
 # On a manual run with "screenshots" ticked, the job "screenshots" photographs the App Store
 # screenshots instead (StoreScreenshots.swift) and returns them as the artifact
 # "store-screenshots-<run>"; the test job is skipped then.
 #
-# Manual runs: the "Run workflow" button appears only once this file is on the default branch
-# (master). Until then, from a machine with gh: gh workflow run ios.yml -R piepgrasInfo/mandelbrotviewer
-# --ref ios/port -f testflight=true
-#
-# Never on an ordinary push: macOS minutes come out of the account-wide allowance (about 20-40
-# minutes per run). Runs on ios/** branches, manual dispatch, ios-v* tags, and pull requests
-# labelled "ios".
-name: iOS
+# Starting it: the "Run workflow" button and gh need this file on the default branch (master), so
+# it is there as well as on ios/port; --ref picks the branch whose code and whose copy of this file
+# run:  gh workflow run ios-simulator.yml -R piepgrasInfo/mandelbrotviewer --ref ios/port
+# No secrets: nothing here signs or uploads. Until 2026-12-05 this file was ios.yml, ran on every
+# push to ios/** and also built and uploaded the TestFlight version.
+name: iOS Simulator
 
 on:
   workflow_dispatch:
     inputs:
-      testflight:
-        description: "Also build for the App Store and upload to TestFlight"
-        type: boolean
-        default: false
       screenshots:
         description: "Photograph the App Store screenshots (and skip the tests)"
         type: boolean
@@ -42,28 +36,22 @@ on:
         description: "Screenshots: which languages (en de ru)"
         type: string
         default: "en de ru"
-  push:
-    branches: ["ios/**"]
-    tags: ["ios-v*"]
-    # Notes and the port checklist change with every ticked step; none of them is worth 30 macOS
-    # minutes. (GitHub does not apply path filters to tag pushes, so ios-v* tags always run.)
-    paths-ignore: ["**/*.md", "APPLE_PORT_*", "APPLE_*.pdf", "APPLE_*.html"]
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
 
 concurrency:
-  # A newer push supersedes an older test run, but must never cancel a TestFlight upload halfway:
-  # a manual run with "testflight" gets a group of its own.
-  group: ios-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && (inputs.testflight && 'testflight' || inputs.screenshots && 'screenshots') || 'ci' }}
+  # A newer run of the same kind on the same branch supersedes the older one; a screenshot capture
+  # has a group of its own.
+  group: ios-simulator-${{ github.ref }}-${{ inputs.screenshots && 'screenshots' || 'walk' }}
   cancel-in-progress: true
 
 env:
-  # Pinned rather than whatever the image calls default, on the xcode-27 image (runs-on below):
-  # from April 2027 App Store uploads must be built with the iOS 27 SDK, and App Store Connect
-  # warned about build 10, built with Xcode 26.6 / iOS 26.5 SDK (ITMS-90725, 2026-12-03).
+  # Pinned rather than whatever the image calls default, on the xcode-27 image (runs-on below). The
+  # job moved there on 2026-12-03 together with the TestFlight build: from April 2027 App Store
+  # uploads must be built with the iOS 27 SDK, and App Store Connect warned about build 10, built
+  # with Xcode 26.6 / iOS 26.5 SDK (ITMS-90725). The App Store build now comes from the build Mac's
+  # own, older Xcode (CLAUDE.md, "The iOS build"); this job still shows the app on the newer one.
   XCODE_APP: /Applications/Xcode_27.2.app
   # The Simulator the Kotlin tests and the UI smoke walk run on, on a pinned runtime that ships
   # with XCODE_APP. Check the image's list first: the "Pick the Simulator" step prints the runtimes
@@ -73,7 +61,7 @@ env:
 
 jobs:
   test:
-    if: (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios')) && !(github.event_name == 'workflow_dispatch' && inputs.screenshots && !inputs.testflight)
+    if: ${{ !inputs.screenshots }}
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -174,123 +162,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  testflight:
-    needs: test
-    if: (github.event_name == 'workflow_dispatch' && inputs.testflight) || startsWith(github.ref, 'refs/tags/ios-v')
-    runs-on: xcode-27
-    timeout-minutes: 60
-    env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-      MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: All five secrets are set
-        run: |
-          missing=""
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 MATCH_PASSWORD MATCH_GIT_PRIVATE_KEY; do
-            [ -n "${!name}" ] || missing="$missing $name"
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::missing repository secret(s):$missing"
-            exit 1
-          fi
-
-      - name: Select Xcode
-        run: |
-          if [ ! -d "$XCODE_APP" ]; then
-            echo "::error::$XCODE_APP is not on this runner image. Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
-            exit 1
-          fi
-          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
-
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      # v5, not v6: v6's caching is a proprietary component whose Terms of Use (gradle.com/legal/terms-of-use)
-      # are accepted by using it - an owner decision. v5 is MIT-licensed and already runs on Node 24.
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Cache Kotlin/Native
-        uses: actions/cache@v6
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-
-      - name: Generate the Xcode project
-        run: |
-          brew install xcodegen
-          cd iosApp && xcodegen generate
-
-      # The optimized (Release) Kotlin/Native link of the Shared framework for iosArm64 needs more
-      # than the project's 2 GB daemon heap (gradle.properties, sized for the Linux builds): the
-      # first TestFlight run died with "Java heap space" inside Xcode's pre-build script. The
-      # user-level gradle.properties overrides the project's, on this runner only (7 GB RAM).
-      - name: Give the Gradle daemon more memory
-        run: |
-          mkdir -p ~/.gradle
-          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
-
-      # The optimized Kotlin/Native link is the memory peak of the whole build. Run it here, on
-      # its own, instead of inside Xcode's archive where it competes with Swift compilation for the
-      # runner's 7 GB. Xcode's pre-build script (embedAndSignAppleFrameworkForXcode) then finds
-      # linkReleaseFrameworkIosArm64 up to date and only copies the framework and resources.
-      - name: Build the Kotlin framework (Release, device)
-        run: ./gradlew :shared:linkReleaseFrameworkIosArm64 --console=plain
-
-      # match clones the certificates repository over ssh; this is GitHub's published Ed25519 key.
-      - name: Pin GitHub's SSH host key
-        run: |
-          mkdir -p ~/.ssh
-          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
-
-      - name: Build and upload to TestFlight
-        run: fastlane ios beta
-
-      # The debug symbols of exactly this build (build number = this run number): needed to read
-      # any crash report from it. 90 days is the repository default; a private repository can keep
-      # artifacts for up to 400 days (Settings > Actions > General, which also caps retention-days
-      # here). Either way, copy the dSYM of a build that goes to the App Store somewhere permanent.
-      - name: Keep the dSYM
-        if: success()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dsym-${{ github.run_number }}
-          path: build/ios/release/*.dSYM.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload the build log
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: testflight-${{ github.run_number }}
-          path: |
-            build/ios/release/*.log
-            ~/Library/Logs/gym
-          if-no-files-found: ignore
-          retention-days: 14
-
-  # The App Store screenshots (iosApp/MandelbrotViewerUITests/StoreScreenshots.swift): the same
-  # screens in English, German and Russian on a 6.9-inch iPhone, a 6.3-inch iPhone and a 13-inch
-  # iPad - the sizes App Store Connect scales down to every smaller device. Manual runs with
-  # "screenshots" ticked only. The PNGs come back
-  # as the artifact "store-screenshots-<run>"; they are looked at, flattened (no alpha channel) and
-  # committed under fastlane/screenshots/<language>/, from where ios-listing.yml uploads them.
-  #
-  # On macos-26 with Xcode 26.6, not on the xcode-27 image the builds use: two dispatches of this
-  # job waited 15 minutes for an xcode-27 runner and were cancelled ("not acquired by Runner",
-  # runs 47138452087 and 47143228226, 2026-12-03). Screenshots need no particular SDK.
   screenshots:
-    if: github.event_name == 'workflow_dispatch' && inputs.screenshots
+    if: inputs.screenshots
     runs-on: macos-26
     timeout-minutes: 180
     env:

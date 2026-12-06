@@ -24,3 +24,6 @@ iosApp/*.xcodeproj/
 iosApp/**/Info.plist
 iosApp/**/*.entitlements
 build/ios/
+
+# The portfolio entry (tool-generate-portfolio-item skill): commercial material, not part of the app
+/portfolio/

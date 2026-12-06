@@ -14,7 +14,7 @@ already grants more than one would.
 
 ## 2. Acceptance
 
-By installing or using Mandelbrot Viewer ("the app"), provided by Martin Kruse
+By installing or using Mandelbrot Viewer ("the app"), provided by Dr. Martin Kruse
 ("we"), you agree to these terms. If you do not agree, do not use the app.
 
 ## 3. What the app does
@@ -140,4 +140,4 @@ Continued use after a change constitutes acceptance of the updated terms.
 
 ## 12. Contact
 
-Martin Kruse — apps@piepgras.info — https://piepgras.info
+Dr. Martin Kruse — apps@piepgras.info — https://piepgras.info

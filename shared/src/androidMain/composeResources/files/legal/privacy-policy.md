@@ -5,7 +5,7 @@
 **Published at:** https://piepgras.info/legal/mandelbrot-viewer/privacy-policy/
 
 Mandelbrot Viewer ("the app") is an offline fractal viewer for Android, provided
-by Martin Kruse ("we"). This policy explains what the app does with your data.
+by Dr. Martin Kruse ("we"). This policy explains what the app does with your data.
 
 The short version: nothing you do in this app leaves your device, because the app
 has no way to send it anywhere. It does not request the internet permission, so
@@ -21,7 +21,7 @@ policy can be checked against the code itself.
 
 ## 1. Who is responsible
 
-- **Provider:** Martin Kruse
+- **Provider:** Dr. Martin Kruse
 - **Contact:** apps@piepgras.info
 - **Website:** https://piepgras.info
 - **Postal address:** see https://piepgras.info/imprint/
@@ -161,4 +161,4 @@ change in the app, and it would be described.
 
 ## 11. Contact
 
-Martin Kruse — apps@piepgras.info — https://piepgras.info
+Dr. Martin Kruse — apps@piepgras.info — https://piepgras.info

@@ -2,7 +2,7 @@ import XCTest
 
 /// Walks the app's main screens once and photographs each one.
 ///
-/// There is no Mac and no interactive Simulator: this test and its artifacts are how the iOS app is
+/// Nobody sits in front of the Simulator: this test and its artifacts are how the iOS app is
 /// looked at. Every step leaves a numbered screenshot - in the result bundle, and as a PNG in
 /// $SCREENSHOT_DIR when the workflow sets it (TEST_RUNNER_SCREENSHOT_DIR) - and a step that cannot
 /// find its control also leaves the accessibility tree it searched, so the next run can be fixed

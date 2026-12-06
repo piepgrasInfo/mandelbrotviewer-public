@@ -3,7 +3,7 @@ import XCTest
 /// The App Store screenshots: the same five screens in every language, photographed on whichever
 /// Simulator the workflow boots (the 6.9" and 6.3" iPhones and the 13" iPad).
 ///
-/// Runs only when the "screenshots" job of ios.yml sets SHOTS_LANG (through
+/// Runs only when the "screenshots" job of ios-simulator.yml sets SHOTS_LANG (through
 /// TEST_RUNNER_SHOTS_LANG); in the ordinary test run it skips itself. The app is installed fresh
 /// for every language, so each walk starts from the default view with nothing saved, and saves
 /// two places of its own on the way - the Places screen then shows the app in use.

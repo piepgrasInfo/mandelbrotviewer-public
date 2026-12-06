@@ -104,8 +104,9 @@ Xcode project is generated, never committed:
 cd iosApp && xcodegen generate             # then build the MandelbrotViewer scheme
 ```
 
-Xcode's build runs Gradle for the Kotlin framework itself. `.github/workflows/ios.yml`
-does all of this on GitHub's macOS runners, including a UI walk through every screen.
+Xcode's build runs Gradle for the Kotlin framework itself. `ci/ios.sh build` does the device
+build on a Mac, and `.github/workflows/ios-simulator.yml` runs the tests on GitHub's macOS
+runner, including a UI walk through every screen.
 
 ### Checking the engine
 
