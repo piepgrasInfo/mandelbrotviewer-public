@@ -414,7 +414,10 @@ private fun Settings(
             min = AnimationPlan.MIN_DURATION,
             max = AnimationPlan.MAX_DURATION,
             invalid = stringResource(Res.string.animation_custom_invalid_duration),
-            onConfirm = onDuration,
+            onConfirm = {
+                onDuration(it)
+                editingDuration = false
+            },
             onDismiss = { editingDuration = false },
         )
     }
@@ -425,7 +428,10 @@ private fun Settings(
             min = AnimationPlan.MIN_FPS,
             max = AnimationPlan.MAX_FPS,
             invalid = stringResource(Res.string.animation_custom_invalid_fps),
-            onConfirm = onFrameRate,
+            onConfirm = {
+                onFrameRate(it)
+                editingFps = false
+            },
             onDismiss = { editingFps = false },
         )
     }
